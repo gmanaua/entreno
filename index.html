@@ -139,7 +139,17 @@ button.icon-btn svg { width: 18px; height: 18px; }
 .task.done .box { background: var(--blue); }
 .task.done b { color: var(--grey); text-decoration: line-through; text-decoration-color: var(--hairline); }
 .task .d { color: var(--grey); font-size: 12px; margin-top: 2px; }
-.dayview { max-width: 640px; }
+.dayview { max-width: 680px; }
+.ex { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; cursor: default; }
+.ex li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: var(--light-grey); }
+.ex li.warm { background: transparent; border: 2px dashed var(--hairline); }
+.ex .sg { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.ex .sg:empty { box-shadow: none; }
+.ex b { display: block; font-weight: 600; color: var(--ink); text-decoration: none; }
+.task.done .ex b { color: var(--ink); text-decoration: none; }
+.ex span:not(.sg) { display: block; font-size: 14px; color: var(--ink); }
+.ex small { display: block; font-size: 12px; color: var(--grey); margin-top: 2px; }
+.exnote { margin: 8px 0 0; font-size: 12px; color: var(--grey); cursor: default; }
 .todo.big { gap: 10px; }
 .todo.big .blk, .todo.big .task { font-size: 15px; padding: 12px 14px; }
 .todo.big .blk { flex-direction: row; gap: 12px; }
@@ -598,11 +608,11 @@ form.onsubmit = (e) => {
 let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
 // ---------- plan: calendario (día, semana, mes, año) ----------
 const PHASES = [
-  { weeks: [1, 2, 3, 4], name: 'Bloque 1 · Recuperar y crear hábito', why: 'Entrena sin salir más cansado de lo que entras.', f: '2×8–10 · RPE 6–7', c: () => 'Zona 2 · 25–35 min' },
-  { weeks: [5, 6, 7, 8], name: 'Bloque 2 · Construir', why: 'Más series. Sube carga si lo completas todo.', f: '3×6–8 · RPE 7–8', c: (w) => (w % 2 ? 'Zona 2 · 35–40 min' : 'Intervalos 6 × 1 min') },
-  { weeks: [9], name: 'Semana de descarga', why: 'Menos volumen para asimilar lo hecho.', f: '2×6 al 70 %', c: () => 'Zona 2 · 25 min' },
-  { weeks: [10, 11], name: 'Bloque 3 · Progresar', why: 'El bloque más exigente.', f: '3×5–6 · RPE 8', c: () => 'Intervalos 5 × 3 min' },
-  { weeks: [12], name: 'Semana de test', why: 'Compárate con la semana 1.', f: 'Test: serie pesada de 3–5', c: () => 'Test: 5 km' },
+  { weeks: [1, 2, 3, 4], name: 'Bloque 1 · Recuperar y crear hábito', why: 'Entrena sin salir más cansado de lo que entras.', f: '2 series · RPE 6–7', c: () => 'Zona 2 · 25–35 min' },
+  { weeks: [5, 6, 7, 8], name: 'Bloque 2 · Construir', why: 'Más series. Sube carga si lo completas todo.', f: '3 series · RPE 7–8', c: (w) => (w % 2 ? 'Zona 2 · 35–40 min' : 'Intervalos 6 × 1 min') },
+  { weeks: [9], name: 'Semana de descarga', why: 'Menos volumen para asimilar lo hecho.', f: '2 series · más fácil', c: () => 'Zona 2 · 25 min' },
+  { weeks: [10, 11], name: 'Bloque 3 · Progresar', why: 'El bloque más exigente.', f: '3 series · RPE 8', c: () => 'Intervalos 5 × 3 min' },
+  { weeks: [12], name: 'Semana de test', why: 'Compárate con la semana 1.', f: 'Test: 1 serie a tope de reps', c: () => 'Test: 5 km' },
 ];
 const DOW = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const DOW_LONG = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -650,7 +660,8 @@ function itemsFor(d) {
     const s = H.sesiones?.[t.sesion] || { titulo: t.sesion, tipo: 'fuerza' }, cardio = s.tipo === 'cardio';
     cardio ? (planC = true) : (planF = true);
     const auto = !!(cardio ? ACT.c[key] : ACT.f[key]);
-    out.push({ kind: 'entreno', id: t.sesion, start: t.inicio, end: t.fin, title: s.titulo, detail: cardio ? ph.c(w) + (examenes ? ' · opcional en exámenes' : '') : ph.f, done: auto || isDone(key, t.sesion) });
+    const pauta = cardio ? ph.c(w) : ph.f;
+    out.push({ kind: 'entreno', id: t.sesion, start: t.inicio, end: t.fin, title: s.titulo, ses: s, pauta, detail: [s.subtitulo, pauta].filter(Boolean).join(' · ') + (cardio && examenes ? ' · opcional en exámenes' : ''), done: auto || isDone(key, t.sesion) });
   }
   if (!planF) for (const x of ACT.f[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.title || 'Fuerza', detail: `${x.durationMin} min · Hevy`, done: true });
   if (!planC) for (const x of ACT.c[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.name, detail: `${fmt1(x.distKm)} km · ${x.movingMin} min · Strava`, done: true });
@@ -661,10 +672,17 @@ function itemsFor(d) {
   return out.sort((a, b) => a.start.localeCompare(b.start));
 }
 
-function itemHTML(it, key) {
+// Lista de ejercicios de una sesión (vista de día). Las letras marcan superseries.
+function exHTML(it) {
+  const ex = it.ses?.ejercicios || [];
+  if (!ex.length) return '';
+  const sup = ex.some((e) => e.grupo);
+  return `<ol class="ex">${ex.map((e) => `<li${e.calentamiento ? ' class="warm"' : ''}><span class="sg">${e.grupo || ''}</span><div><b>${esc(e.nombre)}</b><span>${esc(e.pauta ? it.pauta : e.reps)}</span>${e.progresa ? `<small>Cuando sea fácil: ${esc(e.progresa)}</small>` : ''}</div></li>`).join('')}</ol>${sup ? '<p class="exnote">A y B son superseries: alterna los dos ejercicios y descansa al acabar el par.</p>' : ''}`;
+}
+function itemHTML(it, key, big) {
   if (it.kind === 'nota') return `<li class="note">${esc(it.title)}</li>`;
   if (it.kind === 'fijo') return `<li class="blk"><span class="t">${it.start}–${it.end}</span><span>${esc(it.title)}</span></li>`;
-  const body = `<span class="box">${it.done ? CHECK : ''}</span><div><div class="t">${it.start}${it.end ? '–' + it.end : ''}</div><b>${esc(it.title)}</b>${it.detail ? `<div class="d">${esc(it.detail)}</div>` : ''}</div>`;
+  const body = `<span class="box">${it.done ? CHECK : ''}</span><div><div class="t">${it.start}${it.end ? '–' + it.end : ''}</div><b>${esc(it.title)}</b>${it.detail ? `<div class="d">${esc(it.detail)}</div>` : ''}${big ? exHTML(it) : ''}</div>`;
   if (it.kind === 'log') return `<li class="task log done">${body}</li>`;
   return `<li class="task ${it.kind === 'entreno' ? 'train' : 'habit'}${it.done ? ' done' : ''}" data-k="${key}" data-id="${it.id}" role="checkbox" aria-checked="${!!it.done}" tabindex="0">${body}</li>`;
 }
@@ -678,7 +696,7 @@ function weekView(start) {
 }
 function dayView(d) {
   const k = dkey(d), its = itemsFor(d);
-  return `<div class="card dayview"><ul class="todo big">${its.length ? its.map((it) => itemHTML(it, k)).join('') : '<li class="empty">Día libre</li>'}</ul></div>`;
+  return `<div class="card dayview"><ul class="todo big">${its.length ? its.map((it) => itemHTML(it, k, true)).join('') : '<li class="empty">Día libre</li>'}</ul></div>`;
 }
 function monthView(d) {
   const first = new Date(d.getFullYear(), d.getMonth(), 1), start = monday(first), tk = dkey(today0());
@@ -741,6 +759,7 @@ $('#cal-prev').onclick = () => step(-1);
 $('#cal-next').onclick = () => step(1);
 $('#cal-today').onclick = () => { calDate = today0(); renderPlan(); };
 $('#cal').addEventListener('click', (e) => {
+  if (e.target.closest('.ex, .exnote')) return;
   const t = e.target.closest('[data-id]'); if (t) return toggle(t.dataset.k, t.dataset.id);
   const g = e.target.closest('[data-go]'); if (g) { calDate = parseLocal(g.dataset.go); return setView('day'); }
   const m = e.target.closest('[data-month]'); if (m) { calDate = new Date(calDate.getFullYear(), +m.dataset.month, 1); setView('month'); }

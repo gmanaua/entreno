@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plan de recuperación · Fuerza y resistencia</title>
+<title>Fitness plan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,8 +39,9 @@ body { margin: 0; background: var(--bg); color: var(--ink);
 header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
   min-height: 72px; padding: 12px 32px; border-bottom: 1px solid var(--hairline); background: var(--white); position: sticky; top: 0; z-index: 5; }
 .kicker { color: var(--blue); font-weight: 600; font-size: 14px; line-height: 1.2; }
-h1 { font-size: 24px; margin: 2px 0 6px; font-weight: 700; line-height: 1.15; }
+h1 { font-size: 22px; margin: 0; font-weight: 700; line-height: 1.2; }
 h2 { font-size: 20px; margin: 0 0 4px; font-weight: 700; line-height: 1.2; }
+.card > h2:not(:has(+ .sub)) { margin-bottom: 14px; }
 h3 { font-size: 16px; margin: 16px 0 6px; font-weight: 600; }
 .sub { color: var(--grey); font-size: 14px; margin: 0 0 16px; }
 .chips { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -64,12 +65,22 @@ main { max-width: 1240px; width: 100%; margin: 0 auto; padding: 32px 32px 80px; 
   color: var(--grey); font-size: 15px; font-weight: 500; text-align: left; }
 .side button svg { width: 20px; height: 20px; flex: none; }
 .side button:hover { color: var(--ink); background: var(--light-grey); }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 6px 4px; border-top: 1px solid var(--hairline); }
+.sync { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--grey); }
+.sync .dot { margin-right: 6px; }
+.side-btns { display: flex; gap: 6px; }
+.side .side-btns button { width: 40px; height: 40px; padding: 0; justify-content: center; border: 2px solid var(--hairline); border-radius: 999px; color: var(--ink); }
+.side .side-btns button:hover { border-color: var(--blue); color: var(--blue); background: transparent; }
+#refresh.busy svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .side button[aria-selected="true"] { background: var(--light-grey); color: var(--blue); font-weight: 600; }
 @media (max-width: 860px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   header { position: static; }
   .side { top: 0; height: auto; flex-direction: row; padding: 8px 16px; border-right: 0; border-bottom: 1px solid var(--hairline); }
-  .side button { flex: 1 1 0; width: auto; justify-content: center; }
+  .side > button { flex: 1 1 0; width: auto; justify-content: center; }
+  .side-foot { margin: 0 0 0 4px; padding: 0; border: 0; }
+  .sync { display: none; }
   .cal-nav h2 { font-size: 17px; }
 }
 .grid { display: grid; gap: 24px; grid-template-columns: repeat(12, 1fr); }
@@ -207,8 +218,7 @@ button.icon-btn svg { width: 18px; height: 18px; }
 <body>
 <div id="lock" hidden>
   <form id="lockForm" class="card">
-    <div class="kicker">Plan de recuperación</div>
-    <h2>Fuerza y resistencia</h2>
+    <h2>Fitness plan</h2>
     <p class="sub">Tus datos están cifrados. Escribe tu contraseña (la de clave.txt). Este navegador la recordará.</p>
     <input id="pw" type="password" autocomplete="current-password" required>
     <p id="pwErr" class="err" hidden>Contraseña incorrecta.</p>
@@ -216,22 +226,21 @@ button.icon-btn svg { width: 18px; height: 18px; }
   </form>
 </div>
 <header>
-  <div>
-    <div class="kicker">Plan de recuperación</div>
-    <h1>Fuerza y resistencia</h1>
-    <div class="chips" id="chips"></div>
-  </div>
-  <div class="chips">
-    <button id="refresh" title="Volver a cargar los datos">Actualizar</button>
-    <button id="logout" title="Olvidar la contraseña en este navegador">Salir</button>
-    <button id="themeBtn" class="icon-btn"></button>
-  </div>
+  <h1>Fitness plan</h1>
 </header>
 
 <div class="layout">
 <nav class="side" role="tablist" aria-label="Secciones">
   <button role="tab" aria-selected="true" data-tab="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>Panel</button>
   <button role="tab" aria-selected="false" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Plan</button>
+  <div class="side-foot">
+    <div class="sync" id="chips"></div>
+    <div class="side-btns">
+      <button id="refresh" class="icon-btn" title="Actualizar datos" aria-label="Actualizar datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+      <button id="themeBtn" class="icon-btn"></button>
+      <button id="logout" class="icon-btn" title="Salir (olvidar la contraseña aquí)" aria-label="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/></svg></button>
+    </div>
+  </div>
 </nav>
 <main>
   <div id="banner" class="banner" hidden></div>
@@ -245,7 +254,6 @@ button.icon-btn svg { width: 18px; height: 18px; }
 
       <div class="card span-12">
         <h2>Check-in diario (30 segundos)</h2>
-        <p class="sub">Lo que no registran Hevy ni Strava: cómo duermes y cómo te sientes. Es lo que te dirá si el plan te está recuperando o hundiendo.</p>
         <form class="checkin" id="checkin">
           <label>Fecha <input type="date" name="date" required></label>
           <label>Horas de sueño <input type="number" name="sleep" min="0" max="14" step="0.25" placeholder="7"></label>
@@ -262,12 +270,11 @@ button.icon-btn svg { width: 18px; height: 18px; }
 
       <div class="card span-6">
         <h2>Sesiones por semana</h2>
-        <p class="sub">Objetivo: 3 (mínimo 2). La constancia es lo primero.</p>
+        <p class="sub">Objetivo: 3 (mínimo 2).</p>
         <div class="chart" id="c-sessions"></div>
       </div>
       <div class="card span-6">
         <h2>Carga semanal (minutos)</h2>
-        <p class="sub">Minutos de entreno de Hevy + Strava. Subidas de más del 30 % de golpe = riesgo de fatiga.</p>
         <div class="chart" id="c-load"></div>
       </div>
 
@@ -291,7 +298,6 @@ button.icon-btn svg { width: 18px; height: 18px; }
       </div>
       <div class="card span-6">
         <h2>Ritmo en carrera</h2>
-        <p class="sub">min/km por salida. Bajar = mejor resistencia (compáralo con el pulso medio en el tooltip).</p>
         <div class="chart" id="c-pace"></div>
       </div>
 
@@ -579,8 +585,8 @@ CHECKINS = store.get(CI, []); SETTINGS = store.get(ST, {});
 
 function chips(src) {
   const c = (name, s) => s
-    ? `<span class="chip" title="Sincronizado el ${new Date(s.syncedAt).toLocaleString('es-ES')}"><span class="dot" style="background:var(--good)"></span>${name}: sincronizado · ${ddmm(s.syncedAt)}</span>`
-    : `<span class="chip"><span class="dot" style="background:var(--warning)"></span>${name}: pendiente</span>`;
+    ? `<span title="Sincronizado el ${new Date(s.syncedAt).toLocaleString('es-ES')}"><span class="dot" style="background:var(--good)"></span>${name} · ${ddmm(s.syncedAt)}</span>`
+    : `<span><span class="dot" style="background:var(--warning)"></span>${name} · pendiente</span>`;
   $('#chips').innerHTML = c('Hevy', src.hevy) + c('Strava', src.strava);
   const b = $('#banner');
   b.innerHTML = src.strava ? '' : 'Strava aún no tiene datos: pásale a Claude tu exportación de Strava (<code>activities.csv</code>) y la añadirá.';
@@ -590,7 +596,7 @@ const bust = (u) => fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then((r
 async function load() {
   const password = store.get(PW, null);
   if (!password) { $('#lock').hidden = false; $('#pw').focus(); return; }
-  $('#refresh').textContent = 'Cargando…';
+  $('#refresh').classList.add('busy');
   try {
     const buf = await (await bust('data/datos.bin')).arrayBuffer();
     let txt;
@@ -604,7 +610,7 @@ async function load() {
     render();
   } catch (e) {
     $('#banner').hidden = false; $('#banner').innerHTML = `<span class="err">No he podido cargar los datos: ${esc(e.message)}.</span>`;
-  } finally { $('#refresh').textContent = 'Actualizar'; }
+  } finally { $('#refresh').classList.remove('busy'); }
 }
 $('#lockForm').onsubmit = (e) => { e.preventDefault(); store.set(PW, $('#pw').value); $('#pwErr').hidden = true; load(); };
 $('#logout').onclick = () => { store.set(PW, null); location.reload(); };

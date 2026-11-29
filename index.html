@@ -85,8 +85,9 @@ main { max-width: 1240px; width: 100%; margin: 0 auto; padding: 32px 32px 80px; 
 }
 .grid { display: grid; gap: 24px; grid-template-columns: repeat(12, 1fr); }
 .card { background: var(--white); border: 2px solid var(--hairline); border-radius: 16px; padding: 24px; min-width: 0; }
-.span-12 { grid-column: span 12; } .span-6 { grid-column: span 6; } .span-4 { grid-column: span 4; } .span-8 { grid-column: span 8; }
-@media (max-width: 860px) { .span-6, .span-4, .span-8 { grid-column: span 12; } main { padding: 20px 16px 60px; } header { padding: 12px 16px; } }
+.span-12 { grid-column: span 12; } .span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; }
+.stack { display: flex; flex-direction: column; gap: 24px; min-width: 0; } .span-6 { grid-column: span 6; } .span-4 { grid-column: span 4; } .span-8 { grid-column: span 8; }
+@media (max-width: 860px) { .span-6, .span-4, .span-8, .span-7, .span-5 { grid-column: span 12; } main { padding: 20px 16px 60px; } header { padding: 12px 16px; } }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; }
 .kpi .label { color: var(--grey); font-size: 14px; font-weight: 500; }
 .kpi .value { font-size: 40px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; margin: 8px 0 4px; color: var(--blue); font-variant-numeric: tabular-nums; }
@@ -134,6 +135,26 @@ button.icon-btn svg { width: 18px; height: 18px; }
 #lock { position: fixed; inset: 0; background: var(--bg); display: grid; place-items: center; z-index: 20; }
 #lock form { display: flex; flex-direction: column; gap: 12px; width: min(400px, 90vw); }
 #lock button { height: 48px; }
+/* ---- panel: hoy y esta semana ---- */
+.hoy-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.hoy-h h2, .hoy-h .sub { margin: 0; }
+.rest { padding: 14px 16px; border-radius: 12px; background: var(--light-grey); margin-bottom: 10px; }
+.rest .sub { margin: 4px 0 0; }
+.fijos { margin: 14px 0 0; font-size: 13px; color: var(--grey); }
+.wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.wd { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; border-radius: 12px;
+  border: 2px solid transparent; transition: border-color .2s var(--ease); }
+.wd:hover, .wd:focus-visible { border-color: var(--hairline); }
+.wd.today { border-color: var(--blue); }
+.wl { font-size: 12px; font-weight: 500; color: var(--grey); }
+.wn { font-size: 13px; font-weight: 600; }
+.wc { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--light-grey); }
+.wc svg { width: 16px; height: 16px; }
+.wd.todo .wc, .wc.todo { background: transparent; box-shadow: inset 0 0 0 2px var(--blue); }
+.wd.ok .wc, .wc.ok { background: var(--blue); color: var(--on-blue); }
+.wd.miss .wc, .wc.miss { background: transparent; box-shadow: inset 0 0 0 2px var(--hairline); color: var(--grey); }
+.wc.mini { width: 12px; height: 12px; display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.wk-lg { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 12px; color: var(--grey); }
 /* ---- calendario ---- */
 .cal-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 16px; }
 .cal-nav { display: flex; align-items: center; gap: 8px; }
@@ -248,7 +269,11 @@ button.icon-btn svg { width: 18px; height: 18px; }
   <!-- PANEL -->
   <section id="tab-panel">
     <div class="grid">
-      <div class="card span-12 reco" id="reco"></div>
+      <div class="card span-7 hoy" id="hoy"></div>
+      <div class="span-5 stack">
+        <div class="card" id="semana"></div>
+        <div class="card reco" id="reco"></div>
+      </div>
 
       <div class="span-12 kpis" id="kpis"></div>
 
@@ -269,23 +294,11 @@ button.icon-btn svg { width: 18px; height: 18px; }
       </div>
 
       <div class="card span-6">
-        <h2>Sesiones por semana</h2>
-        <p class="sub">Objetivo: 3 (mínimo 2).</p>
-        <div class="chart" id="c-sessions"></div>
-      </div>
-      <div class="card span-6">
         <h2>Carga semanal (minutos)</h2>
         <div class="chart" id="c-load"></div>
       </div>
 
-      <div class="card span-8">
-        <div class="row">
-          <div><h2>1RM estimado</h2><p class="sub">Mejor serie de cada sesión (fórmula de Epley). Es tu indicador de fuerza.</p></div>
-          <select id="exercise"></select>
-        </div>
-        <div class="chart" id="c-1rm"></div>
-      </div>
-      <div class="card span-4">
+      <div class="card span-6">
         <h2>Volumen de fuerza</h2>
         <p class="sub">kg × reps por semana (sin calentamiento).</p>
         <div class="chart" id="c-volume"></div>
@@ -495,7 +508,6 @@ function weekBuckets() {
   return Array.from({ length: WEEKS }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i * 7); return d; });
 }
 const weekIdx = (buckets, d) => { const k = dkey(monday(d)); return buckets.findIndex((b) => dkey(b) === k); };
-const e1rm = (w, r) => (r > 0 && r <= 12 && w > 0 ? w * (1 + r / 30) : 0);
 
 function render() {
   if (!DATA) return;
@@ -537,24 +549,9 @@ function render() {
   ].map(([l, v, h]) => `<div class="card kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="hint">${h}</div></div>`).join('');
 
   const C1 = css('--series-1'), C2 = css('--series-2'), C3 = css('--series-3');
-  barChart($('#c-sessions'), { labels, series: [{ name: 'Fuerza (Hevy)', color: C1, values: sCount }, { name: 'Cardio (Strava)', color: C2, values: cCount }], ref: { value: 3, label: 'objetivo 3' } });
   barChart($('#c-load'), { labels, series: [{ name: 'Fuerza', color: C1, values: sMin }, { name: 'Cardio', color: C2, values: cMin }], unit: ' min' });
   barChart($('#c-volume'), { labels, series: [{ name: 'Volumen', color: C1, values: vol }], unit: ' kg' });
   barChart($('#c-km'), { labels, series: [{ name: 'km', color: C3, values: km }], fmt: fmt1, unit: ' km' });
-
-  // 1RM por ejercicio
-  const freq = {}; strength.forEach((w) => w.exercises.forEach((e) => { if (e.sets.some((s) => s.w > 0)) freq[e.name] = (freq[e.name] || 0) + 1; }));
-  const names = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
-  const sel = $('#exercise'); const prev = sel.value;
-  sel.innerHTML = names.map((n) => `<option>${esc(n)}</option>`).join('');
-  if (names.includes(prev)) sel.value = prev;
-  const ex = sel.value;
-  const rm = strength.map((w) => {
-    const e = w.exercises.find((x) => x.name === ex); if (!e) return null;
-    let best = null; e.sets.forEach((s) => { const v = e1rm(s.w, s.r); if (v && (!best || v > best.v)) best = { v, s }; });
-    return best && { t: Date.parse(w.date), y: best.v, extra: `Mejor serie: ${fmt1(best.s.w)} kg × ${best.s.r}` };
-  }).filter(Boolean).sort((a, b) => a.t - b.t);
-  lineChart($('#c-1rm'), { pts: rm, color: C1, unit: ' kg' });
 
   const runs = cardio.filter((a) => /Run/.test(a.sport) && a.distKm > 0.5).map((a) => ({ t: Date.parse(a.date), y: a.movingMin / a.distKm, extra: `${fmt1(a.distKm)} km${a.avgHr ? ` · ${Math.round(a.avgHr)} ppm` : ''}` })).sort((a, b) => a.t - b.t);
   const paceFmt = (v) => `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, '0')}`;
@@ -565,6 +562,8 @@ function render() {
   lineChart($('#c-sleep'), { pts: ci.filter((c) => c.sleep).map((c) => ({ t: c.t, y: c.sleep, extra: c.note })), color: C1, yMin: 4, yMax: 10, unit: ' h', target: 7 });
 
   renderPlan();
+  renderHoy();
+  renderSemana();
 }
 
 // ---------- carga: datos cifrados, igual que en Patrimonio ----------
@@ -615,11 +614,10 @@ async function load() {
 $('#lockForm').onsubmit = (e) => { e.preventDefault(); store.set(PW, $('#pw').value); $('#pwErr').hidden = true; load(); };
 $('#logout').onclick = () => { store.set(PW, null); location.reload(); };
 $('#refresh').onclick = () => load();
-$('#exercise').onchange = render;
 document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => {
   document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === b));
   $('#tab-panel').hidden = b.dataset.tab !== 'panel'; $('#tab-plan').hidden = b.dataset.tab !== 'plan';
-  if (b.dataset.tab === 'panel') render();
+  if (b.dataset.tab === 'panel') render(); else if (DATA) renderPlan();
   window.scrollTo(0, 0);
 }));
 // la columna lateral se pega justo debajo de la cabecera
@@ -661,7 +659,7 @@ const isDone = (k, id) => (HECHOS[k] || []).includes(id);
 function toggle(k, id) {
   const s = new Set(HECHOS[k] || []); s.has(id) ? s.delete(id) : s.add(id);
   if (s.size) HECHOS[k] = [...s]; else delete HECHOS[k];
-  store.set(DONE, HECHOS); renderPlan();
+  store.set(DONE, HECHOS); render();
 }
 function activity() {
   const by = (list) => list.reduce((m, x) => ((m[dkey(x.date)] ||= []).push(x), m), {});
@@ -796,6 +794,57 @@ $('#cal').addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.id) { e.preventDefault(); toggle(e.target.dataset.k, e.target.dataset.id); }
 });
 $('#plan-start').onchange = (e) => { SETTINGS = { ...SETTINGS, planStart: e.target.value }; store.set(ST, SETTINGS); renderPlan(); };
+
+// ---------- panel: Hoy y Esta semana (salen del mismo calendario que la pestaña Plan) ----------
+const XMARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+function renderHoy() {
+  const box = $('#hoy');
+  if (!HORARIO) { box.innerHTML = '<h2>Hoy</h2><p class="sub">Aún no hay horario guardado.</p>'; return; }
+  const d = today0(), k = dkey(d), its = itemsFor(d);
+  const notas = its.filter((i) => i.kind === 'nota');
+  const tareas = its.filter((i) => i.kind === 'entreno' || i.kind === 'habito' || i.kind === 'log');
+  const fijos = its.filter((i) => i.kind === 'fijo').map((i) => `${esc(i.title)} ${i.start}–${i.end}`).join(' · ');
+  const entreno = its.some((i) => i.kind === 'entreno' || i.kind === 'log');
+  let next = '';
+  if (!entreno) for (let n = 1; n <= 14 && !next; n++) {
+    const x = addDays(d, n), t = itemsFor(x).find((i) => i.kind === 'entreno');
+    if (t) next = `Próximo: <b>${esc(t.title)}</b> · ${n === 1 ? 'mañana' : DOW_LONG[isoDow(x)].toLowerCase() + ' ' + x.getDate()} a las ${t.start}`;
+  }
+  box.innerHTML = `<div class="hoy-h"><h2>Hoy</h2><span class="sub">${DOW_LONG[isoDow(d)]}, ${d.getDate()} de ${MES[d.getMonth()]}</span>${notas.map((n) => `<span class="note">${esc(n.title)}</span>`).join('')}</div>`
+    + (entreno ? '' : `<div class="rest"><b>Descanso</b>${next ? `<div class="sub">${next}</div>` : ''}</div>`)
+    + `<ul class="todo big">${tareas.map((it) => itemHTML(it, k, true)).join('')}</ul>`
+    + (fijos ? `<p class="fijos">${fijos}</p>` : '');
+}
+function renderSemana() {
+  const s = monday(today0()), tk = dkey(today0());
+  let hechos = 0, plan = 0;
+  const cells = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(s, i), k = dkey(d), tr = itemsFor(d).filter((it) => it.kind === 'entreno' || it.kind === 'log');
+    let st = 'rest', icon = '', label = 'Descanso';
+    if (tr.length) {
+      label = (tr.find((x) => x.kind === 'entreno') || tr[0]).title;
+      if (tr.some((x) => x.done)) { st = 'ok'; icon = CHECK; } else if (k < tk) { st = 'miss'; icon = XMARK; } else st = 'todo';
+    }
+    if (tr.some((x) => x.kind === 'entreno')) plan++;
+    if (tr.some((x) => x.done)) hechos++;
+    return `<button class="wd ${st}${k === tk ? ' today' : ''}" data-go="${k}" title="${DOW_LONG[i]} ${d.getDate()}: ${esc(label)}"><span class="wl">${DOW[i]}</span><span class="wc">${icon}</span><span class="wn">${d.getDate()}</span></button>`;
+  }).join('');
+  $('#semana').innerHTML = `<div class="hoy-h"><h2>Esta semana</h2><span class="sub">${plan ? `${hechos} de ${plan} entrenos` : `${hechos} entreno${hechos === 1 ? '' : 's'}`}</span></div><div class="wk">${cells}</div>`
+    + '<div class="wk-lg"><span><span class="wc mini ok"></span>Hecho</span><span><span class="wc mini todo"></span>Pendiente</span><span><span class="wc mini miss"></span>No hecho</span></div>';
+}
+$('#hoy').addEventListener('click', (e) => {
+  if (e.target.closest('.ex, .exnote')) return;
+  const t = e.target.closest('[data-id]'); if (t) toggle(t.dataset.k, t.dataset.id);
+});
+$('#hoy').addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.id) { e.preventDefault(); toggle(e.target.dataset.k, e.target.dataset.id); }
+});
+// un día de la semana abre ese día en el Plan
+$('#semana').addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]'); if (!g) return;
+  calDate = parseLocal(g.dataset.go); calView = 'day'; store.set(VIEW, 'day');
+  document.querySelector('[data-tab="plan"]').click();
+});
 
 // ---------- tema claro / oscuro: se recuerda tu elección; hasta que elijas, sigue al sistema ----------
 const THEME = 'entreno-tema', darkMQ = matchMedia('(prefers-color-scheme: dark)');

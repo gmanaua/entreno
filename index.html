@@ -55,7 +55,23 @@ button.primary { background: var(--blue); color: var(--on-blue); border-color: v
 button.primary:hover { background: var(--blue-deep); border-color: var(--blue-deep); color: var(--on-blue); }
 .tabs { display: flex; gap: 6px; }
 .tabs button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
-main { max-width: 1200px; margin: 0 auto; padding: 32px 32px 80px; }
+main { max-width: 1240px; width: 100%; margin: 0 auto; padding: 32px 32px 80px; min-width: 0; }
+/* columna lateral con las secciones */
+.layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); }
+.side { position: sticky; top: var(--hh, 72px); align-self: start; height: calc(100vh - var(--hh, 72px)); background: var(--white); border-right: 1px solid var(--hairline);
+  padding: 24px 12px; display: flex; flex-direction: column; gap: 4px; z-index: 4; }
+.side button { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; background: transparent;
+  color: var(--grey); font-size: 15px; font-weight: 500; text-align: left; }
+.side button svg { width: 20px; height: 20px; flex: none; }
+.side button:hover { color: var(--ink); background: var(--light-grey); }
+.side button[aria-selected="true"] { background: var(--light-grey); color: var(--blue); font-weight: 600; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  header { position: static; }
+  .side { top: 0; height: auto; flex-direction: row; padding: 8px 16px; border-right: 0; border-bottom: 1px solid var(--hairline); }
+  .side button { flex: 1 1 0; width: auto; justify-content: center; }
+  .cal-nav h2 { font-size: 17px; }
+}
 .grid { display: grid; gap: 24px; grid-template-columns: repeat(12, 1fr); }
 .card { background: var(--white); border: 2px solid var(--hairline); border-radius: 16px; padding: 24px; min-width: 0; }
 .span-12 { grid-column: span 12; } .span-6 { grid-column: span 6; } .span-4 { grid-column: span 4; } .span-8 { grid-column: span 8; }
@@ -206,16 +222,17 @@ button.icon-btn svg { width: 18px; height: 18px; }
     <div class="chips" id="chips"></div>
   </div>
   <div class="chips">
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="panel">Panel</button>
-      <button role="tab" aria-selected="false" data-tab="plan">Plan 12 semanas</button>
-    </div>
     <button id="refresh" title="Volver a cargar los datos">Actualizar</button>
     <button id="logout" title="Olvidar la contraseña en este navegador">Salir</button>
     <button id="themeBtn" class="icon-btn"></button>
   </div>
 </header>
 
+<div class="layout">
+<nav class="side" role="tablist" aria-label="Secciones">
+  <button role="tab" aria-selected="true" data-tab="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>Panel</button>
+  <button role="tab" aria-selected="false" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Plan</button>
+</nav>
 <main>
   <div id="banner" class="banner" hidden></div>
 
@@ -323,6 +340,7 @@ button.icon-btn svg { width: 18px; height: 18px; }
     </details>
   </section>
 </main>
+</div>
 
 <script>
 // ---------- utilidades ----------
@@ -596,7 +614,11 @@ document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => {
   document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === b));
   $('#tab-panel').hidden = b.dataset.tab !== 'panel'; $('#tab-plan').hidden = b.dataset.tab !== 'plan';
   if (b.dataset.tab === 'panel') render();
+  window.scrollTo(0, 0);
 }));
+// la columna lateral se pega justo debajo de la cabecera
+const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+setHH(); window.addEventListener('resize', setHH);
 const form = $('#checkin'); form.date.value = dkey(Date.now());
 form.onsubmit = (e) => {
   e.preventDefault(); const fd = Object.fromEntries(new FormData(form));

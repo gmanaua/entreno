@@ -184,6 +184,52 @@ dialog#det h2 { margin: 4px 0 2px; }
 .det-h .icon-btn { flex: none; }
 .det-h .icon-btn svg { width: 16px; height: 16px; }
 .det-actions { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+/* ---- rejilla horaria (semana y día) ---- */
+.tg { --h: 40px; background: var(--white); border: 2px solid var(--hairline); border-radius: 16px; padding: 12px 12px 16px 0; }
+.tg-head, .tg-body { display: grid; grid-template-columns: 56px repeat(var(--cols), minmax(0, 1fr)); }
+.tg-head { padding-bottom: 8px; }
+.tg-day { all: unset; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 6px; padding: 4px 2px 6px; border-radius: 10px; min-height: 30px; }
+.tg-day:hover, .tg-day:focus-visible { background: var(--light-grey); }
+.tg-day span:first-child { color: var(--grey); font-size: 13px; font-weight: 500; }
+.tg-day b { font-size: 20px; font-weight: 700; }
+.tg-day.today b { color: var(--blue); }
+.tg-day .note { flex-basis: 100%; text-align: center; align-self: center; font-size: 11px; }
+.tg-body { position: relative; height: calc((17) * var(--h)); margin-top: 8px; }
+.tg-axis { position: relative; }
+.tg-axis span { position: absolute; right: 10px; top: calc(var(--t) * var(--h)); transform: translateY(-50%); font-size: 11px; color: var(--grey); font-variant-numeric: tabular-nums; }
+.tg-col { position: relative; border-left: 1px solid var(--hairline);
+  background: repeating-linear-gradient(to bottom, var(--hairline) 0 1px, transparent 1px var(--h)); }
+.tg-col.today { background-color: color-mix(in srgb, var(--blue) 4%, transparent); }
+.ev { position: absolute; box-sizing: border-box; top: calc(var(--t) * var(--h) + 1px); height: calc(var(--d) * var(--h) - 2px);
+  left: calc(var(--l) * 100% + 3px); width: calc(var(--w) * 100% - 6px); display: flex; align-items: flex-start; gap: 5px;
+  padding: 4px 6px; border-radius: 8px; font-size: 11.5px; line-height: 1.25; overflow: hidden; border: 2px solid transparent;
+  transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease); }
+.ev.short { align-items: center; padding-top: 1px; padding-bottom: 1px; }
+.ev-txt { min-width: 0; }
+.ev.short .ev-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev b { font-weight: 600; }
+.ev .t { font-variant-numeric: tabular-nums; opacity: .8; font-size: 10.5px; }
+.ev:not(.short) .t, .ev:not(.short) .d { display: block; }
+.ev.short .d { display: inline; margin: 0; }
+.ev.short .d::before { content: ' · '; }
+.ev .d { font-size: 11px; opacity: .85; margin-top: 2px; }
+.ev .cbox { margin-top: 1px; }
+.ev.short .cbox { margin-top: 0; }
+.ev.blk { background: var(--light-grey); color: var(--grey); }
+.ev.blk b { color: var(--ink); font-weight: 500; }
+.ev.train { background: var(--white); border-color: var(--blue); color: var(--blue); cursor: pointer; z-index: 2; }
+.ev.train:hover, .ev.train:focus-visible { background: var(--light-grey); outline: none; }
+.ev.train.done { background: var(--blue); color: var(--on-blue); }
+.ev.train.done .cbox { background: var(--on-blue); color: var(--blue); box-shadow: none; }
+.ev.habit { color: var(--grey); cursor: pointer; }
+.ev.habit:hover, .ev.habit:focus-visible { color: var(--ink); outline: none; }
+.ev.habit.done b { text-decoration: line-through; }
+.ev.habit.done .cbox { background: var(--grey); color: var(--white); box-shadow: none; }
+.ev.log { background: var(--white); border: 2px dashed var(--hairline); color: var(--ink); z-index: 1; }
+.ev.log .cbox { background: var(--ink); color: var(--white); box-shadow: none; }
+.tg.day1 { max-width: 760px; }
+.tg.day1 .ev { font-size: 13px; }
+.tg.day1 .ev .t { font-size: 12px; }
 /* ---- calendario ---- */
 .cal-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 16px; }
 .cal-nav { display: flex; align-items: center; gap: 8px; }
@@ -718,8 +764,8 @@ function itemsFor(d) {
     const pauta = cardio ? ph.c(w) : ph.f;
     out.push({ kind: 'entreno', id: t.sesion, start: t.inicio, end: t.fin, title: s.titulo, ses: s, pauta, detail: [s.subtitulo, pauta].filter(Boolean).join(' · ') + (cardio && examenes ? ' · opcional en exámenes' : ''), auto, done: auto || isDone(key, t.sesion) });
   }
-  if (!planF) for (const x of ACT.f[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.title || 'Fuerza', detail: `${x.durationMin} min · Hevy`, done: true });
-  if (!planC) for (const x of ACT.c[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.name, detail: `${fmt1(x.distKm)} km · ${x.movingMin} min · Strava`, done: true });
+  if (!planF) for (const x of ACT.f[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.title || 'Fuerza', detail: `${x.durationMin} min · Hevy`, dur: x.durationMin, done: true });
+  if (!planC) for (const x of ACT.c[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.name, detail: `${fmt1(x.distKm)} km · ${x.movingMin} min · Strava`, dur: x.movingMin, done: true });
   for (const h of H.habitos || []) if (h.dias.includes(dow)) {
     const auto = h.id === 'checkin' && CHECKINS.some((c) => c.date === key);
     out.push({ kind: 'habito', id: h.id, start: h.inicio, title: h.titulo, done: auto || isDone(key, h.id) });
@@ -742,17 +788,65 @@ function itemHTML(it, key, big) {
   return `<li class="task ${it.kind === 'entreno' ? 'train' : 'habit'}${it.done ? ' done' : ''}" data-k="${key}" data-id="${it.id}" role="checkbox" aria-checked="${!!it.done}" tabindex="0">${body}</li>`;
 }
 
+// Rejilla horaria: horas a la izquierda y cada actividad a su hora, con la altura que dura
+const TG_START = 7, TG_END = 24;
+const toH = (s) => { const [h, m] = s.split(':').map(Number); return h + m / 60; };
+function placeEvents(evts) {
+  evts.sort((a, b) => a.s - b.s || b.e - a.e);
+  const lanes = [];
+  for (const ev of evts) {
+    let i = lanes.findIndex((end) => end <= ev.s + 1e-6);
+    if (i < 0) { i = lanes.length; lanes.push(0); }
+    lanes[i] = ev.e; ev.lane = i;
+  }
+  // en cada grupo de actividades que se solapan, se reparten el ancho
+  let group = [], end = -1;
+  const flush = () => { const n = Math.max(...group.map((x) => x.lane)) + 1; group.forEach((x) => (x.n = n)); group = []; };
+  for (const ev of evts) { if (ev.s >= end && group.length) flush(); group.push(ev); end = Math.max(end, ev.e); }
+  if (group.length) flush();
+  return evts;
+}
+function eventHTML(ev, key, wide) {
+  const it = ev.it, short = ev.e - ev.s < 1;
+  const style = `--t:${ev.s - TG_START};--d:${ev.e - ev.s};--l:${ev.lane / ev.n};--w:${1 / ev.n}`;
+  const time = `<span class="t">${it.start}${it.end ? '–' + it.end : ''}</span>`;
+  const box = it.kind === 'fijo' ? '' : `<span class="cbox">${it.done ? CHECK : ''}</span>`;
+  const extra = wide && it.detail && it.kind !== 'fijo' ? `<span class="d">${esc(it.detail)}</span>` : '';
+  const body = `${box}<span class="ev-txt"><b>${esc(it.title)}</b>${short ? ' ' : ''}${time}${extra}</span>`;
+  const cls = `ev ${it.kind === 'fijo' ? 'blk' : it.kind === 'entreno' ? 'train' : it.kind === 'habito' ? 'habit' : 'log'}${it.done ? ' done' : ''}${short ? ' short' : ''}`;
+  if (it.kind === 'entreno') return `<div class="${cls}" style="${style}" data-open="${key}" data-sid="${it.id}" role="button" tabindex="0" title="Ver la sesión">${body}</div>`;
+  if (it.kind === 'habito') return `<div class="${cls}" style="${style}" data-k="${key}" data-id="${it.id}" role="checkbox" aria-checked="${!!it.done}" tabindex="0">${body}</div>`;
+  return `<div class="${cls}" style="${style}"${it.kind === 'log' ? ` title="${esc(it.detail || '')}"` : ''}>${body}</div>`;
+}
+function timeGrid(days) {
+  const tk = dkey(today0()), wide = days.length === 1;
+  const head = days.map((d) => {
+    const k = dkey(d), notas = itemsFor(d).filter((i) => i.kind === 'nota');
+    return `<button class="tg-day${k === tk ? ' today' : ''}" data-go="${k}" title="Ver el día"><span>${DOW[isoDow(d)]}</span><b>${d.getDate()}</b>${notas.map((n) => `<span class="note">${esc(n.title)}</span>`).join('')}</button>`;
+  }).join('');
+  const axis = Array.from({ length: TG_END - TG_START + 1 }, (_, i) => `<span style="--t:${i}">${String(TG_START + i).padStart(2, '0')}:00</span>`).join('');
+  const cols = days.map((d) => {
+    const k = dkey(d);
+    const evts = itemsFor(d).filter((i) => i.kind !== 'nota' && i.start).map((it) => {
+      let s = toH(it.start), e = it.end ? toH(it.end) : s + (it.kind === 'log' ? (it.dur || 30) / 60 : 0.5);
+      s = Math.max(TG_START, Math.min(s, TG_END - 0.5)); e = Math.min(TG_END, Math.max(e, s + 0.5));
+      return { it, s, e };
+    });
+    return `<div class="tg-col${k === tk ? ' today' : ''}">${placeEvents(evts).map((ev) => eventHTML(ev, k, wide)).join('')}</div>`;
+  }).join('');
+  return `<div class="tg${wide ? ' day1' : ''}" style="--cols:${days.length}"><div class="tg-head"><span></span>${head}</div><div class="tg-body"><div class="tg-axis">${axis}</div>${cols}</div></div>`;
+}
+
+// En pantallas estrechas la semana se ve como lista; en el resto, como rejilla horaria
 function weekView(start) {
+  if (innerWidth >= 960) return timeGrid(Array.from({ length: 7 }, (_, i) => addDays(start, i)));
   const tk = dkey(today0());
   return '<div class="week">' + Array.from({ length: 7 }, (_, i) => {
     const d = addDays(start, i), k = dkey(d);
     return `<div class="day${k === tk ? ' today' : ''}"><button class="day-h" data-go="${k}" title="Ver el día"><span>${DOW[i]}</span><b>${d.getDate()}</b></button><ul class="todo">${itemsFor(d).map((it) => calItemHTML(it, k)).join('')}</ul></div>`;
   }).join('') + '</div>';
 }
-function dayView(d) {
-  const k = dkey(d), its = itemsFor(d);
-  return `<div class="card dayview"><ul class="todo big">${its.length ? its.map((it) => calItemHTML(it, k)).join('') : '<li class="empty">Día libre</li>'}</ul></div>`;
-}
+function dayView(d) { return timeGrid([d]); }
 function monthView(d) {
   const first = new Date(d.getFullYear(), d.getMonth(), 1), start = monday(first), tk = dkey(today0());
   const cells = Math.ceil((isoDow(first) + new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()) / 7) * 7;

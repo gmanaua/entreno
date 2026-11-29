@@ -124,6 +124,8 @@ button.icon-btn svg { width: 18px; height: 18px; }
 .day-h b { font-size: 22px; font-weight: 700; }
 .day.today .day-h b { color: var(--blue); }
 .todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.note { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--blue); padding: 3px 10px; border-radius: 999px; background: var(--light-grey); }
+.todo.big .note { font-size: 13px; }
 .blk { display: flex; flex-direction: column; font-size: 12px; color: var(--grey); padding: 6px 8px; border-radius: 8px; background: var(--light-grey); }
 .blk .t, .task .t { font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 500; color: var(--grey); }
 .task { display: flex; gap: 8px; align-items: flex-start; padding: 8px; border-radius: 8px; border: 2px solid var(--hairline); font-size: 13px; line-height: 1.3;
@@ -631,14 +633,24 @@ function activity() {
 // Lo que toca un día: horario fijo, entreno del plan, hábitos y lo que ya registraste en Hevy/Strava
 function itemsFor(d) {
   const dow = isoDow(d) + 1, key = dkey(d), H = HORARIO || {}, out = [];
-  for (const b of H.fijos || []) if (b.dias.includes(dow)) out.push({ kind: 'fijo', tipo: b.tipo, start: b.inicio, end: b.fin, title: b.titulo });
+  // Calendario académico y festivos: sin clase fuera del periodo lectivo, sin trabajo ni clase en festivo
+  const inR = (rs) => (rs || []).some((r) => key >= r.desde && key <= r.hasta), C = H.curso;
+  const festivo = (H.festivos || []).includes(key), lectivo = !C || inR(C.periodosClase);
+  const sinClase = !!C && (C.sinClase || []).includes(key), examenes = !!C && inR(C.examenes) && dow <= 5;
+  if (festivo) out.push({ kind: 'nota', start: '00:00', title: 'Festivo' });
+  else if (examenes) out.push({ kind: 'nota', start: '00:00', title: 'Época de exámenes' });
+  else if (lectivo && sinClase && dow <= 5) out.push({ kind: 'nota', start: '00:00', title: 'Sin clase' });
+  for (const b of H.fijos || []) if (b.dias.includes(dow)) {
+    if (festivo || (b.tipo === 'clase' && (!lectivo || sinClase))) continue;
+    out.push({ kind: 'fijo', tipo: b.tipo, start: b.inicio, end: b.fin, title: b.titulo });
+  }
   const w = planWeek(d), ph = phaseOf(w);
   let planF = false, planC = false;
   if (ph) for (const t of H.entrenos || []) if (t.dia === dow) {
     const s = H.sesiones?.[t.sesion] || { titulo: t.sesion, tipo: 'fuerza' }, cardio = s.tipo === 'cardio';
     cardio ? (planC = true) : (planF = true);
     const auto = !!(cardio ? ACT.c[key] : ACT.f[key]);
-    out.push({ kind: 'entreno', id: t.sesion, start: t.inicio, end: t.fin, title: s.titulo, detail: cardio ? ph.c(w) : ph.f, done: auto || isDone(key, t.sesion) });
+    out.push({ kind: 'entreno', id: t.sesion, start: t.inicio, end: t.fin, title: s.titulo, detail: cardio ? ph.c(w) + (examenes ? ' · opcional en exámenes' : '') : ph.f, done: auto || isDone(key, t.sesion) });
   }
   if (!planF) for (const x of ACT.f[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.title || 'Fuerza', detail: `${x.durationMin} min · Hevy`, done: true });
   if (!planC) for (const x of ACT.c[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.name, detail: `${fmt1(x.distKm)} km · ${x.movingMin} min · Strava`, done: true });
@@ -650,6 +662,7 @@ function itemsFor(d) {
 }
 
 function itemHTML(it, key) {
+  if (it.kind === 'nota') return `<li class="note">${esc(it.title)}</li>`;
   if (it.kind === 'fijo') return `<li class="blk"><span class="t">${it.start}–${it.end}</span><span>${esc(it.title)}</span></li>`;
   const body = `<span class="box">${it.done ? CHECK : ''}</span><div><div class="t">${it.start}${it.end ? '–' + it.end : ''}</div><b>${esc(it.title)}</b>${it.detail ? `<div class="d">${esc(it.detail)}</div>` : ''}</div>`;
   if (it.kind === 'log') return `<li class="task log done">${body}</li>`;
@@ -673,7 +686,7 @@ function monthView(d) {
   let h = '<div class="month">' + DOW.map((x) => `<div class="mh">${x}</div>`).join('');
   for (let i = 0; i < cells; i++) {
     const x = addDays(start, i), k = dkey(x), all = itemsFor(x);
-    const its = all.filter((it) => it.kind === 'entreno' || it.kind === 'log');
+    const its = all.filter((it) => it.kind === 'nota' || it.kind === 'entreno' || it.kind === 'log');
     const clase = all.some((it) => it.kind === 'fijo' && it.tipo === 'clase');
     h += `<button class="mc${x.getMonth() !== d.getMonth() ? ' out' : ''}${k === tk ? ' today' : ''}" data-go="${k}"><span class="n">${x.getDate()}${clase ? '<span class="mdot" title="Clase"></span>' : ''}</span>${its.map((it) => `<span class="mp${it.kind === 'entreno' && !it.done ? ' tr' : ''}${it.done ? ' ok' : ''}">${it.done ? '✓ ' : ''}${esc(it.title)}</span>`).join('')}</button>`;
   }

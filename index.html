@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de recuperación · Fuerza y resistencia</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f3f0; --surface-1: #fcfcfb; --border: #e3e2dd;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #85847f;
+  --grid: #ebeae6; --axis: #c9c8c2;
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a;
+  --good: #0ca30c; --warning: #fab219; --critical: #d03b3b;
+  --accent-soft: #e8f0fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111110; --surface-1: #1a1a19; --border: #2e2e2b;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+    --grid: #262624; --axis: #45453f;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
+    --accent-soft: #1c2a3d;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--surface-1); position: sticky; top: 0; z-index: 5; }
+h1 { font-size: 17px; margin: 0; font-weight: 650; }
+h2 { font-size: 14px; margin: 0 0 2px; font-weight: 600; }
+h3 { font-size: 13px; margin: 14px 0 6px; font-weight: 600; }
+.sub { color: var(--text-secondary); font-size: 12.5px; margin: 0 0 10px; }
+.chips { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.chip { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border); color: var(--text-secondary); display: inline-flex; gap: 6px; align-items: center; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+a { color: var(--series-1); }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--text-muted); }
+button.primary { background: var(--series-1); color: #fff; border-color: transparent; }
+.tabs { display: flex; gap: 4px; }
+.tabs button[aria-selected="true"] { background: var(--accent-soft); border-color: var(--series-1); }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 60px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+.span-12 { grid-column: span 12; } .span-6 { grid-column: span 6; } .span-4 { grid-column: span 4; } .span-8 { grid-column: span 8; }
+@media (max-width: 860px) { .span-6, .span-4, .span-8 { grid-column: span 12; } }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.kpi .label { color: var(--text-secondary); font-size: 12.5px; }
+.kpi .value { font-size: 28px; font-weight: 650; letter-spacing: -0.01em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .value small { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+.kpi .hint { color: var(--text-muted); font-size: 12px; }
+.reco { display: flex; gap: 12px; align-items: flex-start; border-left: 4px solid var(--good); }
+.reco .icon { font-size: 18px; line-height: 1; margin-top: 2px; }
+.reco .tag { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--text-muted); font-size: 11px; paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; stroke-linejoin: round; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; flex-wrap: wrap; }
+.legend .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; opacity: 0; transition: opacity .1s; z-index: 3; }
+.tip b { font-weight: 600; }
+.empty { color: var(--text-muted); padding: 30px 0; text-align: center; }
+details.table { margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+details.table table { border-collapse: collapse; margin-top: 6px; }
+details.table td, details.table th { padding: 2px 10px 2px 0; text-align: left; font-variant-numeric: tabular-nums; }
+form.checkin { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; align-items: end; }
+form.checkin label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+form.checkin input, form.checkin select { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+.row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.weeks { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 8px 0 4px; }
+.weeks div { text-align: center; font-size: 11px; padding: 8px 0; border-radius: 6px; background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
+.weeks div.now { background: var(--series-1); color: #fff; border-color: var(--series-1); font-weight: 650; }
+.weeks div.done { background: var(--accent-soft); }
+.sess { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.sess .card { background: var(--bg); }
+.sess ul, .rules ul { margin: 6px 0 0; padding-left: 18px; }
+.sess li, .rules li { margin: 3px 0; }
+.pill { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--text-primary); }
+.banner { background: var(--accent-soft); border: 1px solid var(--series-1); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; }
+.err { color: var(--critical); font-size: 12px; }
+[hidden] { display: none !important; }
+#lock { position: fixed; inset: 0; background: var(--bg); display: grid; place-items: center; z-index: 20; }
+#lock form { display: flex; flex-direction: column; gap: 10px; width: min(360px, 90vw); }
+#lock input { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+</style>
+</head>
+<body>
+<div id="lock" hidden>
+  <form id="lockForm" class="card">
+    <h2>Plan de recuperación</h2>
+    <p class="sub">Tus datos están cifrados. Escribe tu contraseña (la de clave.txt). Este navegador la recordará.</p>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p id="pwErr" class="err" hidden>Contraseña incorrecta.</p>
+    <button class="primary">Entrar</button>
+  </form>
+</div>
+<header>
+  <div>
+    <h1>Plan de recuperación · Fuerza y resistencia</h1>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="chips">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="panel">Panel</button>
+      <button role="tab" aria-selected="false" data-tab="plan">Plan 12 semanas</button>
+    </div>
+    <button id="refresh" title="Volver a cargar los datos">Actualizar</button>
+    <button id="logout" title="Olvidar la contraseña en este navegador">Salir</button>
+  </div>
+</header>
+
+<main>
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- PANEL -->
+  <section id="tab-panel">
+    <div class="grid">
+      <div class="card span-12 reco" id="reco"></div>
+
+      <div class="span-12 kpis" id="kpis"></div>
+
+      <div class="card span-12">
+        <h2>Check-in diario (30 segundos)</h2>
+        <p class="sub">Lo que no registran Hevy ni Strava: cómo duermes y cómo te sientes. Es lo que te dirá si el plan te está recuperando o hundiendo.</p>
+        <form class="checkin" id="checkin">
+          <label>Fecha <input type="date" name="date" required></label>
+          <label>Horas de sueño <input type="number" name="sleep" min="0" max="14" step="0.25" placeholder="7"></label>
+          <label>Energía
+            <select name="energy"><option value="1">1 · Reventado</option><option value="2">2 · Cansado</option><option value="3" selected>3 · Normal</option><option value="4">4 · Bien</option><option value="5">5 · A tope</option></select>
+          </label>
+          <label>Estrés
+            <select name="stress"><option value="1">1 · Nada</option><option value="2">2 · Bajo</option><option value="3" selected>3 · Medio</option><option value="4">4 · Alto</option><option value="5">5 · Muy alto</option></select>
+          </label>
+          <label style="grid-column: span 2">Nota <input type="text" name="note" maxlength="300" placeholder="Examen, turno largo, agujetas…"></label>
+          <button class="primary" type="submit">Guardar</button>
+        </form>
+      </div>
+
+      <div class="card span-6">
+        <h2>Sesiones por semana</h2>
+        <p class="sub">Objetivo: 3 (mínimo 2). La constancia es lo primero.</p>
+        <div class="chart" id="c-sessions"></div>
+      </div>
+      <div class="card span-6">
+        <h2>Carga semanal (minutos)</h2>
+        <p class="sub">Minutos de entreno de Hevy + Strava. Subidas de más del 30 % de golpe = riesgo de fatiga.</p>
+        <div class="chart" id="c-load"></div>
+      </div>
+
+      <div class="card span-8">
+        <div class="row">
+          <div><h2>1RM estimado</h2><p class="sub">Mejor serie de cada sesión (fórmula de Epley). Es tu indicador de fuerza.</p></div>
+          <select id="exercise"></select>
+        </div>
+        <div class="chart" id="c-1rm"></div>
+      </div>
+      <div class="card span-4">
+        <h2>Volumen de fuerza</h2>
+        <p class="sub">kg × reps por semana (sin calentamiento).</p>
+        <div class="chart" id="c-volume"></div>
+      </div>
+
+      <div class="card span-6">
+        <h2>Distancia de cardio</h2>
+        <p class="sub">km por semana desde Strava.</p>
+        <div class="chart" id="c-km"></div>
+      </div>
+      <div class="card span-6">
+        <h2>Ritmo en carrera</h2>
+        <p class="sub">min/km por salida. Bajar = mejor resistencia (compáralo con el pulso medio en el tooltip).</p>
+        <div class="chart" id="c-pace"></div>
+      </div>
+
+      <div class="card span-6">
+        <h2>Energía</h2>
+        <p class="sub">De tus check-ins (1–5).</p>
+        <div class="chart" id="c-energy"></div>
+      </div>
+      <div class="card span-6">
+        <h2>Sueño</h2>
+        <p class="sub">Horas por noche. Objetivo: 7 h o más.</p>
+        <div class="chart" id="c-sleep"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section id="tab-plan" hidden>
+    <div class="grid">
+      <div class="card span-12">
+        <div class="row">
+          <div>
+            <h2 id="plan-title">Plan de 12 semanas</h2>
+            <p class="sub">2–3 sesiones de menos de 45 min. Prioridad: recuperar energía y, a partir de ahí, ganar fuerza y resistencia.</p>
+          </div>
+          <label class="sub" style="display:flex;gap:8px;align-items:center;margin:0">Inicio del plan
+            <input type="date" id="plan-start" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:5px 8px">
+          </label>
+        </div>
+        <div class="weeks" id="weeks"></div>
+        <div id="phase"></div>
+      </div>
+
+      <div class="span-12 sess" id="sessions"></div>
+
+      <div class="card span-6 rules">
+        <h2>Reglas de autorregulación</h2>
+        <ul>
+          <li><b>Energía ≤ 2 o menos de 6 h de sueño:</b> haz la sesión al 70 % (mismas cargas, 1 serie menos) o cámbiala por 30 min de paseo.</li>
+          <li><b>Semana de exámenes o entregas:</b> pasa al modo de 2 días. Mantener vale más que progresar.</li>
+          <li><b>Progresión:</b> si completas todas las series en la parte alta del rango de reps con RPE ≤ 8, sube 2,5 kg (tren superior) o 5 kg (tren inferior).</li>
+          <li><b>Zona 2:</b> ritmo al que puedes hablar con frases completas. Si dudas, ve más lento.</li>
+          <li><b>RPE:</b> 7 = te quedan unas 3 reps; 8 = te quedan unas 2. No vayas al fallo en este plan.</li>
+        </ul>
+      </div>
+      <div class="card span-6 rules">
+        <h2>Recuperación (lo que más te va a cambiar)</h2>
+        <ul>
+          <li><b>Sueño:</b> pasar de 6–7 h a 7–7,5 h. Hora fija para acostarte entre semana; pantallas fuera 30 min antes.</li>
+          <li><b>Cafeína:</b> ninguna después de las 14:00.</li>
+          <li><b>Proteína:</b> ~1,6 g/kg al día, repartida en 3–4 comidas.</li>
+          <li><b>Pasos:</b> 7.000–8.000 diarios. Es recuperación activa, no entreno extra.</li>
+          <li><b>Comida antes de entrenar:</b> si vienes del trabajo, toma algo 60–90 min antes (fruta + yogur o un bocadillo).</li>
+          <li><b>Si el cansancio sigue después de 3–4 semanas</b> aunque duermas más y bajes carga, pide una analítica a tu médico (hierro/ferritina, vitamina D, tiroides).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ---------- utilidades ----------
+const $ = (s) => document.querySelector(s);
+const DAY = 864e5;
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt1 = (n) => n.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+const fmt0 = (n) => Math.round(n).toLocaleString('es-ES');
+const dkey = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const ddmm = (d) => { const x = new Date(d); return `${x.getDate()}/${x.getMonth() + 1}`; };
+const monday = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const parseLocal = (s) => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)); const f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+
+// ---------- gráficas SVG ----------
+function frame(container, H = 210) {
+  container.innerHTML = '';
+  const W = Math.max(280, container.clientWidth);
+  const m = { t: 10, r: 12, b: 24, l: 40 };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img' });
+  container.appendChild(svg);
+  const tip = document.createElement('div'); tip.className = 'tip'; container.appendChild(tip);
+  return { svg, tip, W, H, m, iw: W - m.l - m.r, ih: H - m.t - m.b };
+}
+function showTip(f, html, x, y) {
+  f.tip.innerHTML = html; f.tip.style.opacity = 1;
+  const tw = f.tip.offsetWidth; const left = Math.min(Math.max(0, x - tw / 2), f.W - tw);
+  f.tip.style.left = left + 'px'; f.tip.style.top = Math.max(0, y - f.tip.offsetHeight - 10) + 'px';
+}
+const hideTip = (f) => (f.tip.style.opacity = 0);
+function yAxis(f, min, max, fmt, ticks = 4) {
+  for (let i = 0; i <= ticks; i++) {
+    const v = min + ((max - min) * i) / ticks; const y = f.m.t + f.ih - (f.ih * i) / ticks;
+    el('line', { x1: f.m.l, x2: f.m.l + f.iw, y1: y, y2: y, stroke: i === 0 ? css('--axis') : css('--grid'), 'stroke-width': 1 }, f.svg);
+    const t = el('text', { x: f.m.l - 6, y: y + 4, 'text-anchor': 'end' }, f.svg); t.textContent = fmt(v);
+  }
+}
+function legend(container, series) {
+  if (series.length < 2) return;
+  const d = document.createElement('div'); d.className = 'legend';
+  d.innerHTML = series.map((s) => `<span><span class="sw" style="background:${s.color}"></span>${esc(s.name)}</span>`).join('');
+  container.prepend(d);
+}
+function tableView(container, headers, rows) {
+  const d = document.createElement('details'); d.className = 'table';
+  d.innerHTML = `<summary>Ver como tabla</summary><table><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  container.appendChild(d);
+}
+
+// Barras (agrupadas en pila si stacked). labels: string[], series: [{name,color,values}]
+function barChart(container, { labels, series, ref, fmt = fmt0, unit = '' }) {
+  if (!labels.length || series.every((s) => s.values.every((v) => !v))) { container.innerHTML = '<div class="empty">Sin datos todavía</div>'; return; }
+  const f = frame(container);
+  const totals = labels.map((_, i) => series.reduce((a, s) => a + (s.values[i] || 0), 0));
+  const raw = Math.max(...totals, ref ? ref.value : 0) * 1.05; const stp = Math.max(fmt === fmt0 ? 1 : 0, niceMax(raw / 4)) || 1; const nt = Math.max(1, Math.ceil(raw / stp)); const max = nt * stp;
+  yAxis(f, 0, max, fmt, nt);
+  const step = f.iw / labels.length; const bw = Math.max(4, Math.min(34, step * 0.62));
+  const y = (v) => f.m.t + f.ih - (v / max) * f.ih;
+  labels.forEach((lab, i) => {
+    const cx = f.m.l + step * i + step / 2; let acc = 0;
+    const segs = series.map((s) => ({ s, v: s.values[i] || 0 })).filter((x) => x.v > 0);
+    segs.forEach((x, j) => {
+      const y0 = y(acc), y1 = y(acc + x.v); acc += x.v;
+      const top = j === segs.length - 1; const h = Math.max(0, y0 - y1 - (j > 0 ? 2 : 0));
+      const r = top ? Math.min(4, h / 2, bw / 2) : 0;
+      const x0 = cx - bw / 2, yb = y0 - (j > 0 ? 2 : 0);
+      const d = `M${x0},${yb} V${yb - h + r} Q${x0},${yb - h} ${x0 + r},${yb - h} H${x0 + bw - r} Q${x0 + bw},${yb - h} ${x0 + bw},${yb - h + r} V${yb} Z`;
+      el('path', { d, fill: x.s.color }, f.svg);
+    });
+    const ev = Math.ceil(labels.length / Math.max(2, Math.floor(f.iw / 52))); if (i % ev === 0 || (i === labels.length - 1 && i % ev >= ev / 2)) {
+      const t = el('text', { x: cx, y: f.H - 6, 'text-anchor': 'middle' }, f.svg); t.textContent = lab;
+    }
+    const hit = el('rect', { x: cx - step / 2, y: f.m.t, width: step, height: f.ih, fill: 'transparent' }, f.svg);
+    hit.addEventListener('mousemove', () => {
+      const rows = series.map((s) => `<div><span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color};margin-right:5px"></span>${esc(s.name)}: <b>${fmt(s.values[i] || 0)}${unit}</b></div>`).join('');
+      showTip(f, `<div>Semana del ${esc(lab)}</div>${rows}${series.length > 1 ? `<div>Total: <b>${fmt(totals[i])}${unit}</b></div>` : ''}`, cx, y(totals[i]));
+    });
+    hit.addEventListener('mouseleave', () => hideTip(f));
+  });
+  if (ref) {
+    const ry = y(ref.value);
+    el('line', { x1: f.m.l, x2: f.m.l + f.iw, y1: ry, y2: ry, stroke: css('--text-secondary'), 'stroke-dasharray': '4 4', 'stroke-width': 1 }, f.svg);
+    const t = el('text', { x: f.m.l + f.iw, y: ry - 4, 'text-anchor': 'end' }, f.svg); t.textContent = ref.label;
+  }
+  legend(container, series);
+  tableView(container, ['Semana', ...series.map((s) => s.name)], labels.map((l, i) => [l, ...series.map((s) => fmt(s.values[i] || 0))]));
+}
+
+// Línea de una serie en eje temporal. pts: [{t, y, extra}]
+function lineChart(container, { pts, color, fmt = fmt1, unit = '', yMin, yMax, invert = false, target }) {
+  if (pts.length < 2) { container.innerHTML = `<div class="empty">${pts.length ? 'Necesito al menos 2 registros para dibujar la tendencia' : 'Sin datos todavía'}</div>`; return; }
+  const f = frame(container);
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t || t0 + 1;
+  let lo = yMin ?? Math.min(...pts.map((p) => p.y)), hi = yMax ?? Math.max(...pts.map((p) => p.y));
+  if (yMin == null) { const pad = (hi - lo) * 0.15 || 1; lo -= pad; hi += pad; }
+  const X = (t) => f.m.l + ((t - t0) / (t1 - t0 || 1)) * f.iw;
+  const Y = (v) => { const k = (v - lo) / (hi - lo || 1); return f.m.t + (invert ? k : 1 - k) * f.ih; };
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + ((hi - lo) * i) / 4; const yy = Y(v);
+    el('line', { x1: f.m.l, x2: f.m.l + f.iw, y1: yy, y2: yy, stroke: css('--grid') }, f.svg);
+    const t = el('text', { x: f.m.l - 6, y: yy + 4, 'text-anchor': 'end' }, f.svg); t.textContent = fmt(v);
+  }
+  const nx = t1 - t0 < 5 * DAY ? 1 : 4;
+  for (let i = 0; i <= nx; i++) {
+    const tt = t0 + ((t1 - t0) * i) / nx;
+    const t = el('text', { x: X(tt), y: f.H - 6, 'text-anchor': i === 0 ? 'start' : i === nx ? 'end' : 'middle' }, f.svg); t.textContent = ddmm(tt);
+  }
+  if (target != null) {
+    const ty = Y(target);
+    el('line', { x1: f.m.l, x2: f.m.l + f.iw, y1: ty, y2: ty, stroke: css('--text-secondary'), 'stroke-dasharray': '4 4' }, f.svg);
+    const t = el('text', { x: f.m.l + f.iw, y: ty - 4, 'text-anchor': 'end' }, f.svg); t.textContent = 'objetivo';
+  }
+  el('path', { d: pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.t)},${Y(p.y)}`).join(' '), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, f.svg);
+  // tendencia (media móvil de 4) para ver mejora sin ruido
+  if (pts.length >= 6) {
+    const ma = pts.map((p, i) => { const w = pts.slice(Math.max(0, i - 3), i + 1); return { t: p.t, y: w.reduce((a, b) => a + b.y, 0) / w.length }; });
+    el('path', { d: ma.map((p, i) => `${i ? 'L' : 'M'}${X(p.t)},${Y(p.y)}`).join(' '), fill: 'none', stroke: css('--text-secondary'), 'stroke-width': 1.5, 'stroke-dasharray': '2 3', opacity: 0.8 }, f.svg);
+  }
+  const last = pts[pts.length - 1];
+  el('circle', { cx: X(last.t), cy: Y(last.y), r: 4.5, fill: color, stroke: css('--surface-1'), 'stroke-width': 2 }, f.svg);
+  const rule = el('line', { y1: f.m.t, y2: f.m.t + f.ih, stroke: css('--axis'), opacity: 0 }, f.svg);
+  const dot = el('circle', { r: 4.5, fill: color, stroke: css('--surface-1'), 'stroke-width': 2, opacity: 0 }, f.svg);
+  const hit = el('rect', { x: f.m.l, y: f.m.t, width: f.iw, height: f.ih, fill: 'transparent' }, f.svg);
+  hit.addEventListener('mousemove', (ev) => {
+    const r = f.svg.getBoundingClientRect(); const mx = ((ev.clientX - r.left) / r.width) * f.W;
+    let best = pts[0]; for (const p of pts) if (Math.abs(X(p.t) - mx) < Math.abs(X(best.t) - mx)) best = p;
+    const px = X(best.t), py = Y(best.y);
+    rule.setAttribute('x1', px); rule.setAttribute('x2', px); rule.setAttribute('opacity', 1);
+    dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('opacity', 1);
+    showTip(f, `<div>${new Date(best.t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</div><b>${fmt(best.y)}${unit}</b>${best.extra ? `<div>${esc(best.extra)}</div>` : ''}`, (px / f.W) * r.width, (py / f.H) * r.height);
+  });
+  hit.addEventListener('mouseleave', () => { hideTip(f); rule.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); });
+  if (pts.length >= 6) { const d = document.createElement('div'); d.className = 'legend'; d.innerHTML = `<span><span class="sw" style="background:${color}"></span>Valor</span><span>┄ Tendencia (media de 4)</span>`; container.prepend(d); }
+  tableView(container, ['Fecha', 'Valor', ''], pts.map((p) => [ddmm(p.t), fmt(p.y) + unit, p.extra || '']));
+}
+
+// ---------- estado ----------
+let DATA = null, CHECKINS = [], SETTINGS = {};
+const WEEKS = 12;
+
+function weekBuckets() {
+  const start = monday(Date.now() - (WEEKS - 1) * 7 * DAY);
+  return Array.from({ length: WEEKS }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i * 7); return d; });
+}
+const weekIdx = (buckets, d) => { const k = dkey(monday(d)); return buckets.findIndex((b) => dkey(b) === k); };
+const e1rm = (w, r) => (r > 0 && r <= 12 && w > 0 ? w * (1 + r / 30) : 0);
+
+function render() {
+  if (!DATA) return;
+  const { strength, cardio } = DATA;
+  const B = weekBuckets(); const labels = B.map(ddmm);
+  const sCount = Array(WEEKS).fill(0), cCount = Array(WEEKS).fill(0), sMin = Array(WEEKS).fill(0), cMin = Array(WEEKS).fill(0), vol = Array(WEEKS).fill(0), km = Array(WEEKS).fill(0);
+  strength.forEach((w) => { const i = weekIdx(B, w.date); if (i < 0) return; sCount[i]++; sMin[i] += w.durationMin || 0; w.exercises.forEach((e) => e.sets.forEach((s) => (vol[i] += s.w * s.r))); });
+  cardio.forEach((a) => { const i = weekIdx(B, a.date); if (i < 0) return; cCount[i]++; cMin[i] += a.movingMin || 0; km[i] += a.distKm || 0; });
+
+  // carga aguda/crónica por minutos
+  const now = Date.now(); const all = [...strength.map((w) => ({ t: Date.parse(w.date), m: w.durationMin || 0 })), ...cardio.map((a) => ({ t: Date.parse(a.date), m: a.movingMin || 0 }))];
+  const sumSince = (d) => all.filter((x) => x.t >= now - d * DAY).reduce((a, b) => a + b.m, 0);
+  const acute = sumSince(7), chronic = sumSince(28) / 4; const acwr = chronic > 0 ? acute / chronic : null;
+
+  // check-ins últimos 7 días
+  const ci7 = CHECKINS.filter((c) => parseLocal(c.date).getTime() >= now - 7 * DAY);
+  const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
+  const energy7 = avg(ci7.map((c) => c.energy).filter(Boolean)), sleep7 = avg(ci7.map((c) => c.sleep).filter(Boolean));
+  const thisWeek = sCount[WEEKS - 1] + cCount[WEEKS - 1];
+  const avgSessions4 = avg([0, 1, 2, 3].map((k) => sCount[WEEKS - 2 - k] + cCount[WEEKS - 2 - k]));
+
+  // recomendación
+  let level = 'good', icon = '✔', tag = 'Progresa', text = 'Vas bien: sube 2,5 kg en los básicos donde completaste todas las reps con RPE ≤ 8, y añade 5 min a la sesión de zona 2.';
+  if ((acwr && acwr > 1.5) || (energy7 && energy7 <= 2)) { level = 'critical'; icon = '✖'; tag = 'Descarga'; text = 'Estás acumulando más fatiga de la que recuperas. Esta semana: solo 2 sesiones al 60–70 % (1 serie menos, cargas –10 %) y prioriza dormir 7 h o más.'; }
+  else if ((acwr && acwr > 1.3) || (sleep7 && sleep7 < 6.5) || (energy7 && energy7 < 3)) { level = 'warning'; icon = '▲'; tag = 'Mantén'; text = 'Señales de fatiga (poco sueño, energía baja o un pico de carga). Repite las cargas de la semana pasada sin subir nada.'; }
+  else if (avgSessions4 != null && avgSessions4 < 2) { level = 'warning'; icon = '▲'; tag = 'Constancia'; text = 'Últimas 4 semanas por debajo de 2 sesiones de media. Antes de subir pesos, asegura 2 sesiones fijas en el calendario (por ejemplo, lunes y jueves).'; }
+  const reco = $('#reco'); reco.style.borderLeftColor = css('--' + level);
+  reco.innerHTML = `<span class="icon" style="color:var(--${level})">${icon}</span><div><div class="tag" style="color:var(--${level === 'warning' ? 'text-primary' : level})">${tag}</div><div>${text}</div>${!CHECKINS.length ? '<div class="sub" style="margin:4px 0 0">Haz check-ins diarios para que la recomendación tenga en cuenta tu sueño y tu energía.</div>' : ''}</div>`;
+
+  // KPIs
+  const acwrTxt = acwr == null ? '—' : fmt1(acwr);
+  const acwrHint = acwr == null ? 'faltan datos' : acwr > 1.5 ? '✖ pico de carga' : acwr > 1.3 ? '▲ subiendo rápido' : acwr < 0.8 ? 'por debajo de tu media' : '✔ zona segura (0,8–1,3)';
+  $('#kpis').innerHTML = [
+    ['Sesiones esta semana', `${thisWeek}<small> / 3</small>`, `${sCount[WEEKS - 1]} fuerza · ${cCount[WEEKS - 1]} cardio`],
+    ['Minutos esta semana', fmt0(sMin[WEEKS - 1] + cMin[WEEKS - 1]), `media 4 sem.: ${fmt0(avg([1, 2, 3, 4].map((k) => sMin[WEEKS - 1 - k] + cMin[WEEKS - 1 - k])) || 0)}`],
+    ['Carga 7 días / media 28', acwrTxt, acwrHint],
+    ['Energía (7 días)', energy7 ? fmt1(energy7) + '<small> / 5</small>' : '—', `${ci7.length} check-ins`],
+    ['Sueño (7 días)', sleep7 ? fmt1(sleep7) + '<small> h</small>' : '—', 'objetivo ≥ 7 h'],
+  ].map(([l, v, h]) => `<div class="card kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="hint">${h}</div></div>`).join('');
+
+  const C1 = css('--series-1'), C2 = css('--series-2'), C3 = css('--series-3');
+  barChart($('#c-sessions'), { labels, series: [{ name: 'Fuerza (Hevy)', color: C1, values: sCount }, { name: 'Cardio (Strava)', color: C2, values: cCount }], ref: { value: 3, label: 'objetivo 3' } });
+  barChart($('#c-load'), { labels, series: [{ name: 'Fuerza', color: C1, values: sMin }, { name: 'Cardio', color: C2, values: cMin }], unit: ' min' });
+  barChart($('#c-volume'), { labels, series: [{ name: 'Volumen', color: C1, values: vol }], unit: ' kg' });
+  barChart($('#c-km'), { labels, series: [{ name: 'km', color: C2, values: km }], fmt: fmt1, unit: ' km' });
+
+  // 1RM por ejercicio
+  const freq = {}; strength.forEach((w) => w.exercises.forEach((e) => { if (e.sets.some((s) => s.w > 0)) freq[e.name] = (freq[e.name] || 0) + 1; }));
+  const names = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
+  const sel = $('#exercise'); const prev = sel.value;
+  sel.innerHTML = names.map((n) => `<option>${esc(n)}</option>`).join('');
+  if (names.includes(prev)) sel.value = prev;
+  const ex = sel.value;
+  const rm = strength.map((w) => {
+    const e = w.exercises.find((x) => x.name === ex); if (!e) return null;
+    let best = null; e.sets.forEach((s) => { const v = e1rm(s.w, s.r); if (v && (!best || v > best.v)) best = { v, s }; });
+    return best && { t: Date.parse(w.date), y: best.v, extra: `Mejor serie: ${fmt1(best.s.w)} kg × ${best.s.r}` };
+  }).filter(Boolean).sort((a, b) => a.t - b.t);
+  lineChart($('#c-1rm'), { pts: rm, color: C1, unit: ' kg' });
+
+  const runs = cardio.filter((a) => /Run/.test(a.sport) && a.distKm > 0.5).map((a) => ({ t: Date.parse(a.date), y: a.movingMin / a.distKm, extra: `${fmt1(a.distKm)} km${a.avgHr ? ` · ${Math.round(a.avgHr)} ppm` : ''}` })).sort((a, b) => a.t - b.t);
+  const paceFmt = (v) => `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, '0')}`;
+  lineChart($('#c-pace'), { pts: runs, color: C2, fmt: paceFmt, unit: ' /km', invert: true });
+
+  const ci = CHECKINS.map((c) => ({ ...c, t: parseLocal(c.date).getTime() })).filter((c) => c.t >= now - 90 * DAY);
+  lineChart($('#c-energy'), { pts: ci.filter((c) => c.energy).map((c) => ({ t: c.t, y: c.energy, extra: c.note })), color: C3, yMin: 1, yMax: 5, fmt: (v) => fmt1(v) });
+  lineChart($('#c-sleep'), { pts: ci.filter((c) => c.sleep).map((c) => ({ t: c.t, y: c.sleep, extra: c.note })), color: C1, yMin: 4, yMax: 10, unit: ' h', target: 7 });
+
+  renderPlan();
+}
+
+// ---------- plan ----------
+const PHASES = [
+  { weeks: [1, 2, 3, 4], name: 'Bloque 1 · Recuperar y crear hábito', fuerza: '2 series × 8–10 reps · RPE 6–7 (te sobran 3–4 reps)', cardio: 'Zona 2, 25–35 min', why: 'Vienes reventado: el objetivo es entrenar sin salir más cansado de lo que entras. Fija los días y las cargas de partida.' },
+  { weeks: [5, 6, 7, 8], name: 'Bloque 2 · Construir', fuerza: '3 series × 6–8 reps · RPE 7–8', cardio: 'Semanas impares: zona 2, 35–40 min · Semanas pares: 10 min suave + 6 × (1 min fuerte / 2 min suave)', why: 'Con el hábito asentado, más volumen e intensidad. Progresa la carga siguiendo la regla de progresión.' },
+  { weeks: [9], name: 'Semana 9 · Descarga', fuerza: '2 series × 6 al 70 % de tus cargas', cardio: 'Zona 2, 25 min', why: 'Para absorber el bloque anterior. No es perder el tiempo: aquí es donde se consolida la mejora.' },
+  { weeks: [10, 11], name: 'Bloque 3 · Progresar', fuerza: '3 series × 5–6 reps · RPE 8', cardio: '10 min suave + 5 × (3 min fuerte / 2 min suave), o zona 2 de 45 min', why: 'El bloque más exigente. Si la recomendación del panel pasa a «Descarga», haz caso.' },
+  { weeks: [12], name: 'Semana 12 · Test', fuerza: 'Calienta y haz 1 serie pesada de 3–5 reps en los básicos (sin llegar al fallo) para estimar tu 1RM', cardio: 'Test de 5 km o 30 min al mejor ritmo que puedas sostener', why: 'Compara con la semana 1 en las gráficas de 1RM y ritmo. Después, vuelve a empezar el ciclo con las cargas nuevas.' },
+];
+const SESSIONS = [
+  { k: 'A', name: 'Fuerza A · Tren inferior + empuje', min: '40 min', items: ['Calentamiento: 5 min de bici/remo + 2 series ligeras del primer ejercicio', 'Sentadilla (barra o goblet)', 'Press de banca (o con mancuernas)', 'Superserie: remo con mancuerna + plancha 30–45 s', 'Peso muerto rumano · 2 series × 10'] },
+  { k: 'B', name: 'Resistencia (Strava)', min: '30–45 min', items: ['Carrera, bici o remo: lo que más te apetezca', 'Sigue la pauta de cardio de la semana', 'Zona 2 = puedes hablar con frases completas', 'Si vas muy cansado, haz solo zona 2 aunque toquen intervalos'] },
+  { k: 'C', name: 'Fuerza C · Bisagra + tracción', min: '40 min', items: ['Calentamiento: 5 min + movilidad de cadera', 'Peso muerto (barra o trap bar) · 1 serie menos que en el resto', 'Press militar', 'Superserie: dominadas/jalón + zancadas', 'Face pull · 2 × 15'] },
+];
+function renderPlan() {
+  const startStr = SETTINGS.planStart || dkey(monday(Date.now() + 6 * DAY > Date.now() && new Date().getDay() === 0 ? Date.now() + DAY : Date.now()));
+  $('#plan-start').value = startStr;
+  const start = parseLocal(startStr).getTime();
+  const wk = Math.floor((Date.now() - start) / (7 * DAY)) + 1;
+  $('#plan-title').textContent = wk < 1 ? `Plan de 12 semanas · empieza el ${parseLocal(startStr).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}` : wk > 12 ? 'Plan de 12 semanas · completado 🎉 (cambia la fecha para empezar otro ciclo)' : `Plan de 12 semanas · estás en la semana ${wk}`;
+  $('#weeks').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="${i + 1 === wk ? 'now' : i + 1 < wk ? 'done' : ''}">S${i + 1}</div>`).join('');
+  const ph = PHASES.find((p) => p.weeks.includes(Math.min(Math.max(wk, 1), 12)));
+  $('#phase').innerHTML = `<h3>${ph.name}</h3><p class="sub" style="margin:0 0 6px">${ph.why}</p><div><span class="pill">Fuerza</span> ${ph.fuerza}</div><div style="margin-top:4px"><span class="pill">Cardio</span> ${ph.cardio}</div>`;
+  $('#sessions').innerHTML = `
+    <div class="card"><h2>Semana de 3 días</h2><p class="sub">A → B → C (ej.: lunes, miércoles, sábado). Deja al menos 1 día entre las dos de fuerza.</p>
+      <h2 style="margin-top:10px">Semana de 2 días (exámenes, semanas duras)</h2><p class="sub">A y C, cada una con 10 min de cardio al final (zona 2 o 5 × 30 s fuerte).</p></div>` +
+    SESSIONS.map((s) => `<div class="card"><h2>${s.name}</h2><p class="sub">${s.min}${s.k !== 'B' ? ' · ' + ph.fuerza : ''}</p><ul>${s.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`).join('');
+}
+
+// ---------- carga: datos cifrados, igual que en Patrimonio ----------
+// data/datos.bin = salt(16) | iv(12) | AES-256-GCM, clave = PBKDF2-SHA256(contraseña, salt, 250k). Lo escribe cifrar.js
+async function decrypt(buf, password) {
+  const b = new Uint8Array(buf), salt = b.slice(0, 16), iv = b.slice(16, 28);
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, b.slice(28));
+}
+// Check-ins y ajustes viven en este navegador (GitHub Pages no puede guardar nada)
+const store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const PW = 'entreno-clave', CI = 'entreno-checkins', ST = 'entreno-ajustes';
+CHECKINS = store.get(CI, []); SETTINGS = store.get(ST, {});
+
+function chips(src) {
+  const c = (name, s) => s
+    ? `<span class="chip" title="Sincronizado el ${new Date(s.syncedAt).toLocaleString('es-ES')}"><span class="dot" style="background:var(--good)"></span>${name}: sincronizado · ${ddmm(s.syncedAt)}</span>`
+    : `<span class="chip"><span class="dot" style="background:var(--warning)"></span>${name}: pendiente</span>`;
+  $('#chips').innerHTML = c('Hevy', src.hevy) + c('Strava', src.strava);
+  const b = $('#banner');
+  b.innerHTML = src.strava ? '' : 'Strava aún no tiene datos: pásale a Claude tu exportación de Strava (<code>activities.csv</code>) y la añadirá.';
+  b.hidden = !!src.strava;
+}
+const bust = (u) => fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status === 404 ? 'todavía no hay datos publicados' : `${u}: HTTP ${r.status}`); return r; });
+async function load() {
+  const password = store.get(PW, null);
+  if (!password) { $('#lock').hidden = false; $('#pw').focus(); return; }
+  $('#refresh').textContent = 'Cargando…';
+  try {
+    const buf = await (await bust('data/datos.bin')).arrayBuffer();
+    let txt;
+    try { txt = new TextDecoder().decode(await decrypt(buf, password)); }
+    catch (e) { if (e.name !== 'OperationError') throw e; store.set(PW, null); $('#lock').hidden = false; $('#pwErr').hidden = false; return; }
+    const d = JSON.parse(txt);
+    DATA = { strength: d.hevy?.workouts || [], cardio: d.strava?.activities || [] };
+    chips(d);
+    $('#lock').hidden = true;
+    render();
+  } catch (e) {
+    $('#banner').hidden = false; $('#banner').innerHTML = `<span class="err">No he podido cargar los datos: ${esc(e.message)}.</span>`;
+  } finally { $('#refresh').textContent = 'Actualizar'; }
+}
+$('#lockForm').onsubmit = (e) => { e.preventDefault(); store.set(PW, $('#pw').value); $('#pwErr').hidden = true; load(); };
+$('#logout').onclick = () => { store.set(PW, null); location.reload(); };
+$('#refresh').onclick = () => load();
+$('#exercise').onchange = render;
+document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === b));
+  $('#tab-panel').hidden = b.dataset.tab !== 'panel'; $('#tab-plan').hidden = b.dataset.tab !== 'plan';
+  if (b.dataset.tab === 'panel') render();
+}));
+$('#plan-start').onchange = (e) => { SETTINGS = { ...SETTINGS, planStart: e.target.value }; store.set(ST, SETTINGS); renderPlan(); };
+const form = $('#checkin'); form.date.value = dkey(Date.now());
+form.onsubmit = (e) => {
+  e.preventDefault(); const fd = Object.fromEntries(new FormData(form));
+  const c = { date: fd.date, sleep: +fd.sleep || null, energy: +fd.energy || null, stress: +fd.stress || null, note: String(fd.note || '').slice(0, 300) };
+  CHECKINS = [...CHECKINS.filter((x) => x.date !== c.date), c].sort((a, b) => a.date.localeCompare(b.date)); store.set(CI, CHECKINS);
+  const btn = form.querySelector('button'); btn.textContent = 'Guardado ✓'; setTimeout(() => (btn.textContent = 'Guardar'), 1500);
+  render();
+};
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+load();
+</script>
+</body>
+</html>

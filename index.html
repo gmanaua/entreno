@@ -107,6 +107,72 @@ button.icon-btn svg { width: 18px; height: 18px; }
 #lock { position: fixed; inset: 0; background: var(--bg); display: grid; place-items: center; z-index: 20; }
 #lock form { display: flex; flex-direction: column; gap: 12px; width: min(400px, 90vw); }
 #lock button { height: 48px; }
+/* ---- calendario ---- */
+.cal-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 16px; }
+.cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-nav h2 { margin: 0 0 0 8px; font-size: 20px; }
+.phase-line { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 16px; color: var(--grey); font-size: 14px; }
+.phase-line b { color: var(--ink); font-weight: 600; }
+.lg { display: inline-flex; align-items: center; gap: 6px; }
+.sq { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.sq.tr { border: 2px solid var(--blue); } .sq.ok { background: var(--blue); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+.day { background: var(--white); border: 2px solid var(--hairline); border-radius: 16px; padding: 12px; min-height: 320px; min-width: 0; }
+.day.today { border-color: var(--blue); }
+.day-h { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; }
+.day-h span { color: var(--grey); font-size: 13px; font-weight: 500; }
+.day-h b { font-size: 22px; font-weight: 700; }
+.day.today .day-h b { color: var(--blue); }
+.todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.blk { display: flex; flex-direction: column; font-size: 12px; color: var(--grey); padding: 6px 8px; border-radius: 8px; background: var(--light-grey); }
+.blk .t, .task .t { font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 500; color: var(--grey); }
+.task { display: flex; gap: 8px; align-items: flex-start; padding: 8px; border-radius: 8px; border: 2px solid var(--hairline); font-size: 13px; line-height: 1.3;
+  cursor: pointer; transition: border-color .2s var(--ease); }
+.task b { font-weight: 600; }
+.task:hover, .task:focus-visible { border-color: var(--blue); outline: none; }
+.task.train { border-color: var(--blue); }
+.task.log { cursor: default; border-style: dashed; }
+.task .box { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--blue); display: grid; place-items: center; margin-top: 2px; }
+.task .box svg { width: 12px; height: 12px; color: var(--on-blue); }
+.task.done .box { background: var(--blue); }
+.task.done b { color: var(--grey); text-decoration: line-through; text-decoration-color: var(--hairline); }
+.task .d { color: var(--grey); font-size: 12px; margin-top: 2px; }
+.dayview { max-width: 640px; }
+.todo.big { gap: 10px; }
+.todo.big .blk, .todo.big .task { font-size: 15px; padding: 12px 14px; }
+.todo.big .blk { flex-direction: row; gap: 12px; }
+.todo.big .t { font-size: 13px; }
+.todo.big .d { font-size: 13px; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.mh { font-size: 13px; font-weight: 500; color: var(--grey); padding: 0 8px; }
+.mc { all: unset; box-sizing: border-box; cursor: pointer; min-height: 104px; min-width: 0; background: var(--white); border: 2px solid var(--hairline); border-radius: 12px; padding: 8px;
+  display: flex; flex-direction: column; gap: 4px; transition: border-color .2s var(--ease); }
+.mc:hover, .mc:focus-visible { border-color: var(--blue); }
+.mc.out { opacity: .45; }
+.mc.today { border-color: var(--blue); }
+.mc .n { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.mc.today .n { color: var(--blue); }
+.mdot { width: 6px; height: 6px; border-radius: 50%; background: var(--grey); opacity: .6; }
+.mp { display: block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--light-grey); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp.tr { background: transparent; box-shadow: inset 0 0 0 2px var(--blue); color: var(--blue); }
+.mp.ok { background: var(--blue); color: var(--on-blue); }
+.year { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.ym { background: var(--white); border: 2px solid var(--hairline); border-radius: 16px; padding: 14px; }
+.ym-h { all: unset; cursor: pointer; font-weight: 700; font-size: 15px; margin-bottom: 8px; display: block; }
+.ym-h:hover { color: var(--blue); }
+.yg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.yl { font-size: 10px; color: var(--grey); text-align: center; }
+.yd { height: 0; padding-top: 100%; border-radius: 4px; background: var(--light-grey); }
+.yd.empty { background: transparent; }
+.yd.tr { background: transparent; box-shadow: inset 0 0 0 2px var(--blue); }
+.yd.ok { background: var(--blue); }
+.yd.today { box-shadow: 0 0 0 2px var(--ink); }
+.rules-mini { margin-top: 24px; }
+.rules-mini summary { cursor: pointer; font-weight: 600; }
+.rules-mini ul { margin: 12px 0; padding-left: 18px; font-size: 14px; }
+.rules-mini li { margin: 4px 0; } .rules-mini li::marker { color: var(--blue); }
+.rules-mini .start { display: flex; gap: 8px; align-items: center; margin: 0; }
+@media (max-width: 960px) { .week { grid-template-columns: 1fr; } .day { min-height: 0; } .mc { min-height: 64px; } .mp { font-size: 10px; padding: 1px 5px; } }
 </style>
 <script>try { const t = JSON.parse(localStorage.getItem('entreno-tema')); document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}</script>
 </head>
@@ -215,45 +281,34 @@ button.icon-btn svg { width: 18px; height: 18px; }
 
   <!-- PLAN -->
   <section id="tab-plan" hidden>
-    <div class="grid">
-      <div class="card span-12">
-        <div class="row">
-          <div>
-            <h2 id="plan-title">Plan de 12 semanas</h2>
-            <p class="sub">2–3 sesiones de menos de 45 min. Prioridad: recuperar energía y, a partir de ahí, ganar fuerza y resistencia.</p>
-          </div>
-          <label class="sub" style="display:flex;gap:8px;align-items:center;margin:0">Inicio del plan
-            <input type="date" id="plan-start">
-          </label>
-        </div>
-        <div class="weeks" id="weeks"></div>
-        <div id="phase"></div>
+    <div class="card cal-bar">
+      <div class="cal-nav">
+        <button id="cal-prev" class="icon-btn" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="cal-today">Hoy</button>
+        <button id="cal-next" class="icon-btn" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <h2 id="cal-title"></h2>
       </div>
-
-      <div class="span-12 sess" id="sessions"></div>
-
-      <div class="card span-6 rules">
-        <h2>Reglas de autorregulación</h2>
-        <ul>
-          <li><b>Energía ≤ 2 o menos de 6 h de sueño:</b> haz la sesión al 70 % (mismas cargas, 1 serie menos) o cámbiala por 30 min de paseo.</li>
-          <li><b>Semana de exámenes o entregas:</b> pasa al modo de 2 días. Mantener vale más que progresar.</li>
-          <li><b>Progresión:</b> si completas todas las series en la parte alta del rango de reps con RPE ≤ 8, sube 2,5 kg (tren superior) o 5 kg (tren inferior).</li>
-          <li><b>Zona 2:</b> ritmo al que puedes hablar con frases completas. Si dudas, ve más lento.</li>
-          <li><b>RPE:</b> 7 = te quedan unas 3 reps; 8 = te quedan unas 2. No vayas al fallo en este plan.</li>
-        </ul>
-      </div>
-      <div class="card span-6 rules">
-        <h2>Recuperación (lo que más te va a cambiar)</h2>
-        <ul>
-          <li><b>Sueño:</b> pasar de 6–7 h a 7–7,5 h. Hora fija para acostarte entre semana; pantallas fuera 30 min antes.</li>
-          <li><b>Cafeína:</b> ninguna después de las 14:00.</li>
-          <li><b>Proteína:</b> ~1,6 g/kg al día, repartida en 3–4 comidas.</li>
-          <li><b>Pasos:</b> 7.000–8.000 diarios. Es recuperación activa, no entreno extra.</li>
-          <li><b>Comida antes de entrenar:</b> si vienes del trabajo, toma algo 60–90 min antes (fruta + yogur o un bocadillo).</li>
-          <li><b>Si el cansancio sigue después de 3–4 semanas</b> aunque duermas más y bajes carga, pide una analítica a tu médico (hierro/ferritina, vitamina D, tiroides).</li>
-        </ul>
+      <div class="tabs" id="cal-views" role="tablist">
+        <button data-view="day">Día</button>
+        <button data-view="week">Semana</button>
+        <button data-view="month">Mes</button>
+        <button data-view="year">Año</button>
       </div>
     </div>
+    <div id="cal-phase" class="phase-line"></div>
+    <div id="cal"></div>
+
+    <details class="card rules-mini">
+      <summary>Reglas rápidas y ajustes</summary>
+      <ul>
+        <li><b>Energía ≤ 2 o menos de 6 h de sueño:</b> sesión al 70 % o paseo de 30 min.</li>
+        <li><b>Semana dura:</b> solo los dos días de fuerza, con 10 min de cardio al final.</li>
+        <li><b>Sube carga</b> cuando completes todas las series con RPE ≤ 8.</li>
+        <li><b>Zona 2:</b> puedes hablar con frases completas.</li>
+        <li><b>Sin fallo:</b> RPE 7 = te sobran 3 reps · RPE 8 = te sobran 2.</li>
+      </ul>
+      <label class="sub start">Inicio del plan <input type="date" id="plan-start"></label>
+    </details>
   </section>
 </main>
 
@@ -476,34 +531,6 @@ function render() {
   renderPlan();
 }
 
-// ---------- plan ----------
-const PHASES = [
-  { weeks: [1, 2, 3, 4], name: 'Bloque 1 · Recuperar y crear hábito', fuerza: '2 series × 8–10 reps · RPE 6–7 (te sobran 3–4 reps)', cardio: 'Zona 2, 25–35 min', why: 'Vienes reventado: el objetivo es entrenar sin salir más cansado de lo que entras. Fija los días y las cargas de partida.' },
-  { weeks: [5, 6, 7, 8], name: 'Bloque 2 · Construir', fuerza: '3 series × 6–8 reps · RPE 7–8', cardio: 'Semanas impares: zona 2, 35–40 min · Semanas pares: 10 min suave + 6 × (1 min fuerte / 2 min suave)', why: 'Con el hábito asentado, más volumen e intensidad. Progresa la carga siguiendo la regla de progresión.' },
-  { weeks: [9], name: 'Semana 9 · Descarga', fuerza: '2 series × 6 al 70 % de tus cargas', cardio: 'Zona 2, 25 min', why: 'Para absorber el bloque anterior. No es perder el tiempo: aquí es donde se consolida la mejora.' },
-  { weeks: [10, 11], name: 'Bloque 3 · Progresar', fuerza: '3 series × 5–6 reps · RPE 8', cardio: '10 min suave + 5 × (3 min fuerte / 2 min suave), o zona 2 de 45 min', why: 'El bloque más exigente. Si la recomendación del panel pasa a «Descarga», haz caso.' },
-  { weeks: [12], name: 'Semana 12 · Test', fuerza: 'Calienta y haz 1 serie pesada de 3–5 reps en los básicos (sin llegar al fallo) para estimar tu 1RM', cardio: 'Test de 5 km o 30 min al mejor ritmo que puedas sostener', why: 'Compara con la semana 1 en las gráficas de 1RM y ritmo. Después, vuelve a empezar el ciclo con las cargas nuevas.' },
-];
-const SESSIONS = [
-  { k: 'A', name: 'Fuerza A · Tren inferior + empuje', min: '40 min', items: ['Calentamiento: 5 min de bici/remo + 2 series ligeras del primer ejercicio', 'Sentadilla (barra o goblet)', 'Press de banca (o con mancuernas)', 'Superserie: remo con mancuerna + plancha 30–45 s', 'Peso muerto rumano · 2 series × 10'] },
-  { k: 'B', name: 'Resistencia (Strava)', min: '30–45 min', items: ['Carrera, bici o remo: lo que más te apetezca', 'Sigue la pauta de cardio de la semana', 'Zona 2 = puedes hablar con frases completas', 'Si vas muy cansado, haz solo zona 2 aunque toquen intervalos'] },
-  { k: 'C', name: 'Fuerza C · Bisagra + tracción', min: '40 min', items: ['Calentamiento: 5 min + movilidad de cadera', 'Peso muerto (barra o trap bar) · 1 serie menos que en el resto', 'Press militar', 'Superserie: dominadas/jalón + zancadas', 'Face pull · 2 × 15'] },
-];
-function renderPlan() {
-  const startStr = SETTINGS.planStart || dkey(monday(Date.now() + 6 * DAY > Date.now() && new Date().getDay() === 0 ? Date.now() + DAY : Date.now()));
-  $('#plan-start').value = startStr;
-  const start = parseLocal(startStr).getTime();
-  const wk = Math.floor((Date.now() - start) / (7 * DAY)) + 1;
-  $('#plan-title').textContent = wk < 1 ? `Plan de 12 semanas · empieza el ${parseLocal(startStr).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}` : wk > 12 ? 'Plan de 12 semanas · completado (cambia la fecha para empezar otro ciclo)' : `Plan de 12 semanas · estás en la semana ${wk}`;
-  $('#weeks').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="${i + 1 === wk ? 'now' : i + 1 < wk ? 'done' : ''}">S${i + 1}</div>`).join('');
-  const ph = PHASES.find((p) => p.weeks.includes(Math.min(Math.max(wk, 1), 12)));
-  $('#phase').innerHTML = `<h3>${ph.name}</h3><p class="sub" style="margin:0 0 6px">${ph.why}</p><div><span class="pill">Fuerza</span> ${ph.fuerza}</div><div style="margin-top:4px"><span class="pill">Cardio</span> ${ph.cardio}</div>`;
-  $('#sessions').innerHTML = `
-    <div class="card"><h2>Semana de 3 días</h2><p class="sub">A → B → C (ej.: lunes, miércoles, sábado). Deja al menos 1 día entre las dos de fuerza.</p>
-      <h2 style="margin-top:10px">Semana de 2 días (exámenes, semanas duras)</h2><p class="sub">A y C, cada una con 10 min de cardio al final (zona 2 o 5 × 30 s fuerte).</p></div>` +
-    SESSIONS.map((s) => `<div class="card"><h2>${s.name}</h2><p class="sub">${s.min}${s.k !== 'B' ? ' · ' + ph.fuerza : ''}</p><ul>${s.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`).join('');
-}
-
 // ---------- carga: datos cifrados, igual que en Patrimonio ----------
 // data/datos.bin = salt(16) | iv(12) | AES-256-GCM, clave = PBKDF2-SHA256(contraseña, salt, 250k). Lo escribe cifrar.js
 async function decrypt(buf, password) {
@@ -541,6 +568,7 @@ async function load() {
     catch (e) { if (e.name !== 'OperationError') throw e; store.set(PW, null); $('#lock').hidden = false; $('#pwErr').hidden = false; return; }
     const d = JSON.parse(txt);
     DATA = { strength: d.hevy?.workouts || [], cardio: d.strava?.activities || [] };
+    HORARIO = d.horario || null;
     chips(d);
     $('#lock').hidden = true;
     render();
@@ -557,7 +585,6 @@ document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => {
   $('#tab-panel').hidden = b.dataset.tab !== 'panel'; $('#tab-plan').hidden = b.dataset.tab !== 'plan';
   if (b.dataset.tab === 'panel') render();
 }));
-$('#plan-start').onchange = (e) => { SETTINGS = { ...SETTINGS, planStart: e.target.value }; store.set(ST, SETTINGS); renderPlan(); };
 const form = $('#checkin'); form.date.value = dkey(Date.now());
 form.onsubmit = (e) => {
   e.preventDefault(); const fd = Object.fromEntries(new FormData(form));
@@ -567,6 +594,149 @@ form.onsubmit = (e) => {
   render();
 };
 let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+// ---------- plan: calendario (día, semana, mes, año) ----------
+const PHASES = [
+  { weeks: [1, 2, 3, 4], name: 'Bloque 1 · Recuperar y crear hábito', why: 'Entrena sin salir más cansado de lo que entras.', f: '2×8–10 · RPE 6–7', c: () => 'Zona 2 · 25–35 min' },
+  { weeks: [5, 6, 7, 8], name: 'Bloque 2 · Construir', why: 'Más series. Sube carga si lo completas todo.', f: '3×6–8 · RPE 7–8', c: (w) => (w % 2 ? 'Zona 2 · 35–40 min' : 'Intervalos 6 × 1 min') },
+  { weeks: [9], name: 'Semana de descarga', why: 'Menos volumen para asimilar lo hecho.', f: '2×6 al 70 %', c: () => 'Zona 2 · 25 min' },
+  { weeks: [10, 11], name: 'Bloque 3 · Progresar', why: 'El bloque más exigente.', f: '3×5–6 · RPE 8', c: () => 'Intervalos 5 × 3 min' },
+  { weeks: [12], name: 'Semana de test', why: 'Compárate con la semana 1.', f: 'Test: serie pesada de 3–5', c: () => 'Test: 5 km' },
+];
+const DOW = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const DOW_LONG = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const isoDow = (d) => (d.getDay() + 6) % 7; // 0 = lunes
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const today0 = () => { const x = new Date(); x.setHours(0, 0, 0, 0); return x; };
+const hhmm = (iso) => new Date(iso).toTimeString().slice(0, 5);
+const VIEW = 'entreno-vista', DONE = 'entreno-hechos';
+let HORARIO = null, ACT = null, calView = store.get(VIEW, 'week'), calDate = today0(), HECHOS = store.get(DONE, {});
+
+const planStart = () => parseLocal(SETTINGS.planStart || dkey(monday(isoDow(new Date()) === 6 ? addDays(new Date(), 1) : new Date())));
+const planWeek = (d) => Math.round((monday(d) - monday(planStart())) / (7 * DAY)) + 1;
+const phaseOf = (w) => PHASES.find((p) => p.weeks.includes(w)) || null;
+const isDone = (k, id) => (HECHOS[k] || []).includes(id);
+function toggle(k, id) {
+  const s = new Set(HECHOS[k] || []); s.has(id) ? s.delete(id) : s.add(id);
+  if (s.size) HECHOS[k] = [...s]; else delete HECHOS[k];
+  store.set(DONE, HECHOS); renderPlan();
+}
+function activity() {
+  const by = (list) => list.reduce((m, x) => ((m[dkey(x.date)] ||= []).push(x), m), {});
+  return { f: by(DATA?.strength || []), c: by(DATA?.cardio || []) };
+}
+
+// Lo que toca un día: horario fijo, entreno del plan, hábitos y lo que ya registraste en Hevy/Strava
+function itemsFor(d) {
+  const dow = isoDow(d) + 1, key = dkey(d), H = HORARIO || {}, out = [];
+  for (const b of H.fijos || []) if (b.dias.includes(dow)) out.push({ kind: 'fijo', tipo: b.tipo, start: b.inicio, end: b.fin, title: b.titulo });
+  const w = planWeek(d), ph = phaseOf(w);
+  let planF = false, planC = false;
+  if (ph) for (const t of H.entrenos || []) if (t.dia === dow) {
+    const s = H.sesiones?.[t.sesion] || { titulo: t.sesion, tipo: 'fuerza' }, cardio = s.tipo === 'cardio';
+    cardio ? (planC = true) : (planF = true);
+    const auto = !!(cardio ? ACT.c[key] : ACT.f[key]);
+    out.push({ kind: 'entreno', id: t.sesion, start: t.inicio, end: t.fin, title: s.titulo, detail: cardio ? ph.c(w) : ph.f, done: auto || isDone(key, t.sesion) });
+  }
+  if (!planF) for (const x of ACT.f[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.title || 'Fuerza', detail: `${x.durationMin} min · Hevy`, done: true });
+  if (!planC) for (const x of ACT.c[key] || []) out.push({ kind: 'log', start: hhmm(x.date), title: x.name, detail: `${fmt1(x.distKm)} km · ${x.movingMin} min · Strava`, done: true });
+  for (const h of H.habitos || []) if (h.dias.includes(dow)) {
+    const auto = h.id === 'checkin' && CHECKINS.some((c) => c.date === key);
+    out.push({ kind: 'habito', id: h.id, start: h.inicio, title: h.titulo, done: auto || isDone(key, h.id) });
+  }
+  return out.sort((a, b) => a.start.localeCompare(b.start));
+}
+
+function itemHTML(it, key) {
+  if (it.kind === 'fijo') return `<li class="blk"><span class="t">${it.start}–${it.end}</span><span>${esc(it.title)}</span></li>`;
+  const body = `<span class="box">${it.done ? CHECK : ''}</span><div><div class="t">${it.start}${it.end ? '–' + it.end : ''}</div><b>${esc(it.title)}</b>${it.detail ? `<div class="d">${esc(it.detail)}</div>` : ''}</div>`;
+  if (it.kind === 'log') return `<li class="task log done">${body}</li>`;
+  return `<li class="task ${it.kind === 'entreno' ? 'train' : 'habit'}${it.done ? ' done' : ''}" data-k="${key}" data-id="${it.id}" role="checkbox" aria-checked="${!!it.done}" tabindex="0">${body}</li>`;
+}
+
+function weekView(start) {
+  const tk = dkey(today0());
+  return '<div class="week">' + Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(start, i), k = dkey(d);
+    return `<div class="day${k === tk ? ' today' : ''}"><button class="day-h" data-go="${k}" title="Ver el día"><span>${DOW[i]}</span><b>${d.getDate()}</b></button><ul class="todo">${itemsFor(d).map((it) => itemHTML(it, k)).join('')}</ul></div>`;
+  }).join('') + '</div>';
+}
+function dayView(d) {
+  const k = dkey(d), its = itemsFor(d);
+  return `<div class="card dayview"><ul class="todo big">${its.length ? its.map((it) => itemHTML(it, k)).join('') : '<li class="empty">Día libre</li>'}</ul></div>`;
+}
+function monthView(d) {
+  const first = new Date(d.getFullYear(), d.getMonth(), 1), start = monday(first), tk = dkey(today0());
+  const cells = Math.ceil((isoDow(first) + new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()) / 7) * 7;
+  let h = '<div class="month">' + DOW.map((x) => `<div class="mh">${x}</div>`).join('');
+  for (let i = 0; i < cells; i++) {
+    const x = addDays(start, i), k = dkey(x), all = itemsFor(x);
+    const its = all.filter((it) => it.kind === 'entreno' || it.kind === 'log');
+    const clase = all.some((it) => it.kind === 'fijo' && it.tipo === 'clase');
+    h += `<button class="mc${x.getMonth() !== d.getMonth() ? ' out' : ''}${k === tk ? ' today' : ''}" data-go="${k}"><span class="n">${x.getDate()}${clase ? '<span class="mdot" title="Clase"></span>' : ''}</span>${its.map((it) => `<span class="mp${it.kind === 'entreno' && !it.done ? ' tr' : ''}${it.done ? ' ok' : ''}">${it.done ? '✓ ' : ''}${esc(it.title)}</span>`).join('')}</button>`;
+  }
+  return h + '</div>';
+}
+function yearView(y) {
+  const tk = dkey(today0());
+  return '<div class="year">' + MES.map((m, mi) => {
+    const first = new Date(y, mi, 1), dim = new Date(y, mi + 1, 0).getDate();
+    let cells = '';
+    for (let dd = 1; dd <= dim; dd++) {
+      const x = new Date(y, mi, dd), k = dkey(x), its = itemsFor(x).filter((it) => it.kind === 'entreno' || it.kind === 'log');
+      const done = its.some((it) => it.done), plan = its.some((it) => it.kind === 'entreno');
+      cells += `<span class="yd${done ? ' ok' : plan ? ' tr' : ''}${k === tk ? ' today' : ''}"${dd === 1 ? ` style="grid-column-start:${isoDow(first) + 1}"` : ''} title="${dd} de ${m}${its.length ? ': ' + esc(its.map((it) => it.title).join(', ')) : ''}"></span>`;
+    }
+    return `<div class="ym"><button class="ym-h" data-month="${mi}">${cap(m)}</button><div class="yg">${DOW.map((x) => `<span class="yl">${x}</span>`).join('')}${cells}</div></div>`;
+  }).join('') + '</div>';
+}
+
+function renderPlan() {
+  ACT = activity();
+  $('#plan-start').value = dkey(planStart());
+  document.querySelectorAll('#cal-views button').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === calView));
+  const d = calDate; let title, body;
+  if (calView === 'day') { title = `${DOW_LONG[isoDow(d)]}, ${d.getDate()} de ${MES[d.getMonth()]}`; body = dayView(d); }
+  else if (calView === 'week') {
+    const s = monday(d), e = addDays(s, 6);
+    title = s.getMonth() === e.getMonth() ? `${s.getDate()}–${e.getDate()} de ${MES[e.getMonth()]}` : `${s.getDate()} ${MES[s.getMonth()].slice(0, 3)} – ${e.getDate()} ${MES[e.getMonth()].slice(0, 3)}`;
+    body = weekView(s);
+  } else if (calView === 'month') { title = `${cap(MES[d.getMonth()])} ${d.getFullYear()}`; body = monthView(d); }
+  else { title = String(d.getFullYear()); body = yearView(d.getFullYear()); }
+  $('#cal-title').textContent = title;
+  $('#cal').innerHTML = HORARIO ? body : '<div class="card empty">Aún no hay horario guardado: pídele a Claude que lo sincronice.</div>';
+  const w = planWeek(d), ph = phaseOf(w), ps = planStart();
+  $('#cal-phase').innerHTML = calView === 'day' || calView === 'week'
+    ? (ph ? `<span class="pill">Semana ${w} de 12</span><b>${ph.name}</b><span>${ph.why}</span>`
+          : `<span class="pill">Fuera del plan</span><span>${w < 1 ? `El plan empieza el ${ps.getDate()} de ${MES[ps.getMonth()]}.` : 'Plan completado: cambia la fecha de inicio para empezar otro ciclo.'}</span>`)
+    : '<span class="lg"><span class="sq tr"></span>Planificado</span><span class="lg"><span class="sq ok"></span>Hecho</span>';
+}
+
+const setView = (v) => { calView = v; store.set(VIEW, v); renderPlan(); };
+function step(dir) {
+  const d = new Date(calDate);
+  if (calView === 'day') d.setDate(d.getDate() + dir);
+  else if (calView === 'week') d.setDate(d.getDate() + 7 * dir);
+  else if (calView === 'month') { d.setDate(1); d.setMonth(d.getMonth() + dir); }
+  else d.setFullYear(d.getFullYear() + dir);
+  calDate = d; renderPlan();
+}
+document.querySelectorAll('#cal-views button').forEach((b) => (b.onclick = () => setView(b.dataset.view)));
+$('#cal-prev').onclick = () => step(-1);
+$('#cal-next').onclick = () => step(1);
+$('#cal-today').onclick = () => { calDate = today0(); renderPlan(); };
+$('#cal').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-id]'); if (t) return toggle(t.dataset.k, t.dataset.id);
+  const g = e.target.closest('[data-go]'); if (g) { calDate = parseLocal(g.dataset.go); return setView('day'); }
+  const m = e.target.closest('[data-month]'); if (m) { calDate = new Date(calDate.getFullYear(), +m.dataset.month, 1); setView('month'); }
+});
+$('#cal').addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.id) { e.preventDefault(); toggle(e.target.dataset.k, e.target.dataset.id); }
+});
+$('#plan-start').onchange = (e) => { SETTINGS = { ...SETTINGS, planStart: e.target.value }; store.set(ST, SETTINGS); renderPlan(); };
+
 // ---------- tema claro / oscuro: se recuerda tu elección; hasta que elijas, sigue al sistema ----------
 const THEME = 'entreno-tema', darkMQ = matchMedia('(prefers-color-scheme: dark)');
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';

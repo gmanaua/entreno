@@ -3,3 +3,4 @@ data/hevy.json
 data/strava.json
 *.csv
 *.zip
+data/horario.json

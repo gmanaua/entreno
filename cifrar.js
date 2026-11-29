@@ -1,4 +1,4 @@
-// Cifra data/hevy.json + data/strava.json en data/datos.bin y lo publica en GitHub Pages.
+// Cifra data/hevy.json, strava.json y horario.json en data/datos.bin y lo publica en GitHub Pages.
 // Mismo formato que Patrimonio. La contraseña está en clave.txt (ignorado por git) y nunca se sube.
 // Uso: node cifrar.js            (cifra y publica)
 //      node cifrar.js --no-push  (solo cifra)
@@ -21,7 +21,7 @@ async function encrypt(buf, password) {
 (async () => {
   const password = fs.readFileSync(path.join(DIR, 'clave.txt'), 'utf8').trim();
   if (password.length < 12) throw new Error('clave.txt: usa al menos 12 caracteres (ejecuta poner-clave.ps1)');
-  const payload = { hevy: read('hevy.json'), strava: read('strava.json') };
+  const payload = { hevy: read('hevy.json'), strava: read('strava.json'), horario: read('horario.json') };
   fs.writeFileSync(path.join(DATA, 'datos.bin'), await encrypt(Buffer.from(JSON.stringify(payload)), password));
   console.log(`Cifrado: ${payload.hevy?.workouts.length ?? 0} entrenos de Hevy, ${payload.strava?.activities.length ?? 0} actividades de Strava`);
   if (process.argv.includes('--no-push')) return;
